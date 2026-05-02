@@ -1,0 +1,2403 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#06100d">
+<title>Lab Analítico · IQSC/USP 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #06100d;
+  --bg2: #0b1c17;
+  --bg3: #0f2620;
+  --panel: #122d25;
+  --card: #1a3d32;
+  --card-h: #224d3f;
+  --border: rgba(80,190,130,0.25);
+  --border2: rgba(80,190,130,0.5);
+  --green: #3dd68c;
+  --green2: #22a264;
+  --green3: #116a42;
+  --amber: #f5a623;
+  --amber2: #d4821a;
+  --amber3: #7a4a10;
+  --red: #e55;
+  --red2: #a33;
+  --text: #e4f5ec;
+  --text2: #9dcfb2;
+  --text3: #7ab89a;
+  --mono: 'Space Mono', monospace;
+  --sans: 'Sora', sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);font-family:var(--sans);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ── NOISE OVERLAY ── */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:0.5}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--green3);border-radius:4px}
+
+/* ────────── LOGIN ────────── */
+#loginScreen{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0}
+.login-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.login-bg svg{width:100%;height:100%;opacity:0.07}
+.login-card{position:relative;z-index:2;background:var(--panel);border:1px solid var(--border2);border-radius:2rem;padding:3rem 2.5rem;max-width:480px;width:90%;text-align:center;box-shadow:0 0 80px rgba(61,214,140,0.1),0 40px 80px rgba(0,0,0,0.6)}
+.login-logo{font-size:3.5rem;margin-bottom:0.5rem;filter:drop-shadow(0 0 20px rgba(61,214,140,0.5))}
+.login-inst{font-family:var(--mono);font-size:0.65rem;letter-spacing:3px;color:var(--green);text-transform:uppercase;margin-bottom:1.5rem;opacity:0.8}
+.login-title{font-size:2rem;font-weight:800;line-height:1.1;background:linear-gradient(135deg,var(--green) 0%,var(--amber) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:0.25rem}
+.login-sub{font-size:0.9rem;color:var(--text3);margin-bottom:2rem}
+.login-input{width:100%;background:var(--bg3);border:2px solid var(--border);border-radius:12px;padding:14px 20px;font-size:1rem;color:var(--text);font-family:var(--sans);outline:none;transition:0.2s;margin-bottom:1rem}
+.login-input:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(61,214,140,0.1)}
+.login-input::placeholder{color:var(--text3)}
+.login-input + .login-input{margin-top:0.5rem}
+.login-btn{width:100%;background:linear-gradient(135deg,var(--green2),var(--green3));border:none;border-radius:12px;padding:14px;font-size:1rem;font-weight:700;color:white;cursor:pointer;transition:0.2s;font-family:var(--sans);letter-spacing:0.5px}
+.login-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(61,214,140,0.3)}
+.login-btn:active{transform:translateY(0)}
+.login-prof{margin-top:1.5rem;font-size:0.75rem;color:var(--text3);line-height:1.8}
+.login-prof strong{color:var(--text2)}
+/* saved users */
+.user-list-label{font-family:var(--mono);font-size:0.6rem;letter-spacing:2px;color:var(--text3);text-transform:uppercase;margin-bottom:0.5rem;text-align:left}
+.user-card{display:flex;align-items:center;gap:0.75rem;background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:0.75rem 1rem;cursor:pointer;transition:0.2s;margin-bottom:0.5rem;text-align:left}
+.user-card:hover{background:var(--card);border-color:var(--border2)}
+.user-card-avatar{font-size:1.5rem;flex-shrink:0}
+.user-card-info{flex:1;min-width:0}
+.user-card-name{font-weight:700;font-size:0.9rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-card-stats{font-size:0.72rem;color:var(--text3);margin-top:2px}
+.user-card-pts{font-family:var(--mono);font-size:0.75rem;color:var(--amber);flex-shrink:0}
+.new-user-divider{display:flex;align-items:center;gap:0.75rem;margin:0.75rem 0;color:var(--text3);font-size:0.75rem}
+.new-user-divider::before,.new-user-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ────────── MAIN LAYOUT ────────── */
+#app{display:none;flex-direction:column;min-height:100vh;height:100%}
+
+/* ── TOPBAR ── */
+#topbar{position:sticky;top:0;z-index:50;background:rgba(6,16,13,0.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0.75rem 1.5rem;gap:1rem;flex-wrap:wrap}
+.tb-brand{display:flex;align-items:center;gap:0.75rem}
+.tb-logo{font-size:1.5rem}
+.tb-name-block{line-height:1.1}
+.tb-title{font-family:var(--mono);font-size:0.65rem;letter-spacing:2px;color:var(--green);text-transform:uppercase}
+.tb-user{font-size:0.85rem;font-weight:600;color:var(--text2)}
+.tb-stats{display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap}
+.stat-pill{background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:5px 14px;font-family:var(--mono);font-size:0.75rem;display:flex;align-items:center;gap:6px;color:var(--text2)}
+.stat-pill.gold{border-color:rgba(245,166,35,0.5);color:var(--amber)}
+.stat-pill.blue{border-color:rgba(80,150,230,0.5);color:#7fb8f5}
+.reagent-bar{display:flex;align-items:center;gap:8px;font-size:0.75rem;color:var(--text3)}
+.rbar-track{width:80px;height:6px;background:var(--bg3);border-radius:999px;overflow:hidden}
+.rbar-fill{height:100%;background:linear-gradient(90deg,var(--green2),var(--green));transition:width 0.4s;border-radius:999px}
+#rankBtn{background:var(--card);border:1px solid var(--border);border-radius:999px;padding:5px 14px;font-size:0.75rem;cursor:pointer;color:var(--amber);font-family:var(--sans);font-weight:600;transition:0.2s}
+#rankBtn:hover{background:var(--card-h)}
+
+/* ────────── CONTENT ────────── */
+#content{flex:1;display:grid;grid-template-columns:260px 1fr;min-height:0;overflow:hidden}
+
+/* ── SIDEBAR ── */
+#sidebar{background:var(--bg2);border-right:1px solid var(--border);padding:1.25rem 1rem;display:flex;flex-direction:column;gap:0.5rem;overflow-y:auto}
+.sb-header{font-family:var(--mono);font-size:0.6rem;letter-spacing:2px;color:var(--text3);text-transform:uppercase;padding:0 0.5rem;margin-bottom:0.25rem}
+.practice-tile{display:flex;align-items:center;gap:0.75rem;padding:0.7rem 0.9rem;border-radius:12px;cursor:pointer;transition:0.2s;border:1px solid transparent;position:relative}
+.practice-tile:hover:not(.locked){background:var(--card);border-color:var(--border)}
+.practice-tile.active{background:var(--card-h);border-color:var(--green2)}
+.practice-tile.done{background:rgba(34,162,100,0.1);border-color:rgba(34,162,100,0.3)}
+.practice-tile.locked{opacity:0.38;cursor:not-allowed}
+.pt-icon{font-size:1.4rem;flex-shrink:0}
+.pt-info{flex:1;min-width:0}
+.pt-name{font-size:0.78rem;font-weight:600;line-height:1.2;color:var(--text)}
+.pt-status{font-size:0.62rem;color:var(--text3);margin-top:2px}
+.pt-done-check{font-size:0.8rem;margin-left:auto;flex-shrink:0}
+.prog-section{margin-top:auto;padding-top:1rem;border-top:1px solid var(--border)}
+.prog-label{font-size:0.7rem;color:var(--text3);margin-bottom:6px;display:flex;justify-content:space-between}
+.prog-track{height:8px;background:var(--bg3);border-radius:999px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--green3),var(--green));border-radius:999px;transition:width 0.5s}
+
+/* ── MAIN AREA ── */
+#main{overflow-y:auto;background:var(--bg);display:flex;flex-direction:column;-webkit-overflow-scrolling:touch}
+.welcome-screen{padding:3rem 2.5rem;max-width:780px;margin:0 auto;width:100%}
+.welcome-hero{font-size:2.5rem;font-weight:800;line-height:1.1;margin-bottom:0.75rem;background:linear-gradient(135deg,var(--text) 0%,var(--green) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.welcome-sub{font-size:0.95rem;color:var(--text2);line-height:1.7;margin-bottom:2rem}
+.welcome-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem}
+.welcome-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:1.25rem;cursor:pointer;transition:0.2s;text-align:center}
+.welcome-card:hover{background:var(--card);transform:translateY(-3px);border-color:var(--border2)}
+.wc-icon{font-size:2rem;margin-bottom:0.5rem}
+.wc-title{font-size:0.85rem;font-weight:700;color:var(--text);margin-bottom:0.25rem}
+.wc-desc{font-size:0.7rem;color:var(--text3)}
+
+/* ── PRACTICE AREA ── */
+.practice-area{padding:1.5rem;max-width:820px;width:100%;margin:0 auto}
+.prac-header{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.prac-icon{font-size:2.5rem}
+.prac-title-block{flex:1}
+.prac-num{font-family:var(--mono);font-size:0.6rem;letter-spacing:2px;color:var(--green);text-transform:uppercase}
+.prac-name{font-size:1.5rem;font-weight:800;color:var(--text);line-height:1.1}
+.prac-progress{display:flex;align-items:center;gap:0.75rem;font-size:0.75rem;color:var(--text3)}
+.step-dots{display:flex;gap:5px}
+.sdot{width:8px;height:8px;border-radius:999px;background:var(--bg3);border:1px solid var(--border);transition:0.3s}
+.sdot.done-dot{background:var(--green3);border-color:var(--green)}
+.sdot.active-dot{background:var(--green);border-color:var(--green);box-shadow:0 0 6px var(--green)}
+
+/* ── QUIZ CARD ── */
+.quiz-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:1.75rem;margin-bottom:1rem}
+.qc-label{font-family:var(--mono);font-size:0.6rem;letter-spacing:2px;color:var(--green);text-transform:uppercase;margin-bottom:0.75rem}
+.qc-text{font-size:1.1rem;font-weight:600;color:var(--text);line-height:1.5;margin-bottom:1.5rem}
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1.25rem}
+.opt-btn{background:var(--card);border:2px solid var(--border);border-radius:12px;padding:1rem;text-align:left;cursor:pointer;transition:0.2s;color:var(--text);font-size:0.88rem;font-family:var(--sans);display:flex;align-items:flex-start;gap:0.75rem;line-height:1.4}
+.opt-letter{font-family:var(--mono);font-size:0.7rem;background:var(--bg3);border-radius:6px;padding:2px 7px;flex-shrink:0;color:var(--text3);margin-top:1px}
+.opt-btn:hover:not(:disabled){background:var(--card-h);border-color:var(--green2);transform:translateX(4px)}
+.opt-btn.correct{background:rgba(34,162,100,0.2);border-color:var(--green2);color:var(--green)}
+.opt-btn.wrong{background:rgba(220,50,50,0.1);border-color:var(--red2);color:#e8a0a0}
+.opt-btn:disabled{cursor:default;transform:none}
+.feedback-box{margin-top:1rem;display:none}
+.feedback-box.show{display:block;animation:slideUp 0.25s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.feedback-box.wrong-fb{}
+.fb-icon{display:none}
+/* ── PROFA. ENY FEEDBACK ── */
+.eny-feedback{display:flex;align-items:flex-start;gap:0.85rem}
+.eny-avatar{font-size:2.2rem;line-height:1;flex-shrink:0;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.4))}
+.eny-bubble{flex:1;border-radius:0 14px 14px 14px;padding:0.9rem 1.1rem;line-height:1.6}
+.eny-bubble.eny-correct{background:rgba(34,162,100,0.12);border:1px solid rgba(34,162,100,0.4)}
+.eny-bubble.eny-wrong{background:rgba(200,50,50,0.08);border:1px solid rgba(200,50,50,0.35)}
+.eny-name{font-weight:700;font-size:0.8rem;color:var(--text2);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap}
+.eny-tag{font-size:0.7rem;font-weight:700;border-radius:999px;padding:2px 10px;font-family:var(--mono)}
+.eny-tag.correct-tag{background:rgba(34,162,100,0.2);color:var(--green);border:1px solid rgba(34,162,100,0.4)}
+.eny-tag.wrong-tag{background:rgba(200,50,50,0.15);color:#f08080;border:1px solid rgba(200,50,50,0.4)}
+.eny-text{font-size:0.88rem;color:var(--text2)}
+.action-row{display:flex;align-items:center;justify-content:space-between;margin-top:1.25rem;flex-wrap:wrap;gap:0.75rem}
+.btn-next{background:linear-gradient(135deg,var(--green2),var(--green3));border:none;border-radius:10px;padding:11px 28px;font-size:0.88rem;font-weight:700;color:white;cursor:pointer;font-family:var(--sans);transition:0.2s;display:none}
+.btn-next:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(34,162,100,0.3)}
+.btn-exit{background:transparent;border:1px solid var(--border);border-radius:10px;padding:10px 20px;font-size:0.8rem;color:var(--text3);cursor:pointer;font-family:var(--sans);transition:0.2s}
+.btn-exit:hover{background:var(--card);color:var(--text)}
+
+/* ── MINIGAME ── */
+.mini-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:1.75rem;margin-bottom:1rem}
+.mini-title{font-family:var(--mono);font-size:0.6rem;letter-spacing:2px;color:var(--amber);text-transform:uppercase;margin-bottom:0.5rem}
+.mini-h{font-size:1.2rem;font-weight:700;color:var(--text);margin-bottom:0.5rem}
+.mini-desc{font-size:0.85rem;color:var(--text2);line-height:1.6;margin-bottom:1.5rem}
+.target-box{background:linear-gradient(135deg,var(--green3),var(--bg3));border:1px solid var(--green2);border-radius:14px;padding:1rem 1.5rem;text-align:center;margin-bottom:1.5rem}
+.target-label{font-size:0.75rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:0.25rem}
+.target-val{font-family:var(--mono);font-size:2rem;font-weight:700;color:var(--green)}
+.mini-actions{display:flex;gap:0.75rem;flex-wrap:wrap}
+.btn-primary{background:linear-gradient(135deg,var(--green2),var(--green3));border:none;border-radius:10px;padding:12px 28px;font-size:0.9rem;font-weight:700;color:white;cursor:pointer;font-family:var(--sans);transition:0.2s}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(34,162,100,0.3)}
+.btn-secondary{background:transparent;border:1px solid var(--border);border-radius:10px;padding:11px 20px;font-size:0.85rem;color:var(--text3);cursor:pointer;font-family:var(--sans);transition:0.2s}
+.btn-secondary:hover{background:var(--card)}
+
+/* ── BURETA WIDGET ── */
+.bureta-wrapper{display:flex;gap:2rem;align-items:flex-start;flex-wrap:wrap;margin-bottom:1.5rem}
+.bureta-container{display:flex;gap:1rem;align-items:flex-start}
+.bureta-scale{display:flex;flex-direction:column;justify-content:space-between;height:340px;font-family:var(--mono);font-size:0.65rem;color:var(--text3);padding:4px 0;min-width:28px;text-align:right}
+.bureta-tube{width:60px;height:340px;position:relative;background:linear-gradient(135deg,rgba(80,200,150,0.05),rgba(30,80,60,0.1));border:2px solid rgba(80,200,150,0.4);border-top:none;border-radius:0 0 20px 20px;overflow:visible;cursor:grab}
+.bureta-tube:active{cursor:grabbing}
+.bureta-liquid{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(135deg,rgba(61,214,140,0.7),rgba(34,162,100,0.8));transition:height 0.05s;border-radius:0 0 18px 18px}
+.bureta-line{position:absolute;left:-24px;right:-24px;height:3px;background:#f5a623;border-radius:2px;cursor:ns-resize;z-index:10;box-shadow:0 0 8px rgba(245,166,35,0.6);transition:box-shadow 0.2s}
+.bureta-line:hover{box-shadow:0 0 12px rgba(245,166,35,0.9)}
+.bureta-cap{position:absolute;top:-20px;left:-4px;right:-4px;height:20px;background:rgba(80,200,150,0.3);border-radius:8px 8px 0 0;border:2px solid rgba(80,200,150,0.4);border-bottom:none}
+.bureta-readout{flex:1;min-width:200px}
+.readout-display{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:1rem 1.5rem;text-align:center;margin-bottom:1rem}
+.readout-label{font-size:0.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:0.25rem}
+.readout-val{font-family:var(--mono);font-size:2.5rem;font-weight:700;color:var(--amber)}
+.readout-unit{font-size:0.8rem;color:var(--text3)}
+.slider-wrap label{font-size:0.75rem;color:var(--text3);display:block;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--green);margin:4px 0 12px}
+.menisco-tip{background:rgba(61,214,140,0.08);border:1px solid var(--border);border-radius:10px;padding:0.75rem;font-size:0.78rem;color:var(--text2);line-height:1.5;margin-top:0.75rem}
+.menisco-tip strong{color:var(--green)}
+
+/* ── THERMOMETER WIDGET ── */
+.thermo-wrapper{display:flex;gap:2rem;align-items:center;flex-wrap:wrap;margin-bottom:1.5rem}
+.thermo-column{display:flex;flex-direction:column;align-items:center;gap:0.5rem}
+.thermo-tube{width:44px;height:260px;background:var(--bg3);border:2px solid var(--border);border-radius:22px;position:relative;overflow:hidden}
+.thermo-mercury{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,#e55,#ff8866);transition:height 0.06s;border-radius:0 0 20px 20px}
+.thermo-bulb{width:44px;height:44px;background:radial-gradient(circle at 40% 40%,#ff8866,#c43);border-radius:50%;border:2px solid var(--border);margin-top:-4px}
+.thermo-temp{font-family:var(--mono);font-size:2rem;font-weight:700;color:#ff7755;text-align:center}
+.thermo-unit{font-size:0.75rem;color:var(--text3)}
+.thermo-controls{flex:1;min-width:220px}
+.thermo-zone{background:var(--bg3);border-radius:10px;padding:0.75rem;margin-bottom:0.75rem;font-size:0.8rem;border-left:3px solid var(--border)}
+.thermo-zone.target-zone{border-left-color:var(--green2);background:rgba(34,162,100,0.08)}
+.zone-label{font-weight:600;margin-bottom:2px}
+.zone-range{font-family:var(--mono);font-size:0.75rem;color:var(--text3)}
+.heat-btns{display:flex;gap:0.75rem;margin-top:1rem}
+.btn-heat{background:linear-gradient(135deg,#e76f1f,#c43a00);border:none;border-radius:10px;padding:12px 20px;font-size:0.9rem;font-weight:700;color:white;cursor:pointer;font-family:var(--sans);transition:0.2s}
+.btn-heat:hover{transform:scale(1.05)}
+.btn-cool{background:linear-gradient(135deg,#3a7fbf,#1a5080);border:none;border-radius:10px;padding:12px 20px;font-size:0.9rem;font-weight:700;color:white;cursor:pointer;font-family:var(--sans);transition:0.2s}
+.btn-stop{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 20px;font-size:0.9rem;font-weight:700;color:var(--text2);cursor:pointer;font-family:var(--sans);transition:0.2s}
+
+/* ── TITRATION WIDGET ── */
+.titration-wrapper{display:grid;grid-template-columns:auto 1fr;gap:2rem;align-items:start;margin-bottom:1.5rem;flex-wrap:wrap}
+.titration-visual{display:flex;flex-direction:column;align-items:center;gap:0.5rem}
+.erlenmeyer{width:120px;height:140px;position:relative}
+.erl-svg{width:100%;height:100%}
+.bureta-mini{width:40px;height:180px;background:rgba(80,200,150,0.1);border:2px solid rgba(80,200,150,0.4);border-top:none;border-radius:0 0 6px 6px;position:relative;overflow:hidden;margin-bottom:-1px}
+.bureta-mini-liq{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,rgba(100,180,255,0.9),rgba(60,130,220,0.7));transition:height 0.1s}
+.flask-liq{position:absolute;width:80px;height:60px;bottom:10px;left:20px;border-radius:0 0 15px 15px;transition:background 0.5s}
+.titration-controls{padding-top:0.5rem}
+.color-indicator{display:flex;align-items:center;gap:0.75rem;background:var(--bg3);border-radius:10px;padding:0.75rem;margin-bottom:0.75rem}
+.color-swatch{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);transition:background 0.5s,box-shadow 0.5s;flex-shrink:0}
+.color-label{font-size:0.82rem;color:var(--text2)}
+.volume-counter{font-family:var(--mono);font-size:1.5rem;font-weight:700;color:var(--amber);text-align:center;margin:0.75rem 0}
+.vol-unit{font-size:0.75rem;color:var(--text3)}
+.drop-btn{width:100%;background:linear-gradient(135deg,#3a7fbf,#1a5080);border:none;border-radius:10px;padding:12px;font-size:0.9rem;font-weight:700;color:white;cursor:pointer;font-family:var(--sans);transition:0.2s;margin-bottom:0.5rem}
+.drop-btn:hover{transform:scale(1.02);box-shadow:0 4px 16px rgba(58,127,191,0.4)}
+.drop-btn:active{transform:scale(0.98)}
+
+/* ── MENISCO QUIZ ── */
+.menisco-choice{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin:1.5rem 0}
+.mc-option{cursor:pointer;border:3px solid transparent;border-radius:16px;padding:0.75rem;transition:0.2s;background:var(--card)}
+.mc-option:hover{border-color:var(--green2)}
+.mc-option.mc-selected{border-color:var(--green);background:rgba(61,214,140,0.1)}
+.mc-option svg{display:block}
+.mc-label{text-align:center;font-size:0.75rem;color:var(--text3);margin-top:0.5rem}
+
+/* ── COMPLETION ── */
+.completion-screen{text-align:center;padding:2rem}
+.comp-badge{font-size:5rem;margin-bottom:1rem;display:block;filter:drop-shadow(0 0 20px rgba(245,166,35,0.5));animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.comp-title{font-size:1.8rem;font-weight:800;color:var(--amber);margin-bottom:0.5rem}
+.comp-sub{font-size:1rem;color:var(--text2);margin-bottom:2rem}
+.comp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem;max-width:400px;margin-left:auto;margin-right:auto}
+.comp-stat{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:1rem;text-align:center}
+.cs-val{font-family:var(--mono);font-size:1.5rem;font-weight:700;color:var(--green)}
+.cs-label{font-size:0.7rem;color:var(--text3);margin-top:4px;text-transform:uppercase;letter-spacing:1px}
+.unlock-banner{background:linear-gradient(135deg,rgba(34,162,100,0.15),rgba(34,162,100,0.05));border:1px solid var(--green2);border-radius:14px;padding:1rem 1.5rem;margin-bottom:1.5rem}
+.ub-title{font-size:0.75rem;color:var(--green);text-transform:uppercase;letter-spacing:1px;margin-bottom:0.25rem}
+.ub-name{font-size:1rem;font-weight:700;color:var(--text)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--panel);border:1px solid var(--border2);border-radius:12px;padding:0.85rem 1.5rem;font-size:0.85rem;font-weight:600;color:var(--text);z-index:1000;animation:toastAnim 3.5s forwards;max-width:300px;backdrop-filter:blur(20px);box-shadow:0 8px 32px rgba(0,0,0,0.4)}
+.toast.success{border-color:rgba(61,214,140,0.5);color:var(--green)}
+.toast.error{border-color:rgba(220,80,80,0.5);color:#f5a0a0}
+@keyframes toastAnim{0%{opacity:0;transform:translateY(20px) scale(0.95)}10%,85%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-20px) scale(0.95)}}
+
+/* ── MODAL ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(16px);z-index:200;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal-box{background:var(--panel);border:1px solid var(--border2);border-radius:20px;padding:2rem;max-width:480px;width:92%;max-height:85vh;overflow-y:auto}
+.modal-box h2{font-size:1.3rem;font-weight:800;color:var(--amber);margin-bottom:1.25rem;display:flex;align-items:center;gap:0.75rem}
+.rank-table{width:100%;border-collapse:collapse}
+.rank-table th{font-family:var(--mono);font-size:0.6rem;letter-spacing:2px;color:var(--text3);text-transform:uppercase;padding:0.6rem 0.75rem;text-align:left;border-bottom:1px solid var(--border)}
+.rank-table td{padding:0.7rem 0.75rem;border-bottom:1px solid var(--border);font-size:0.85rem;color:var(--text2)}
+.rank-table tr:last-child td{border-bottom:none}
+.rank-table tr:nth-child(1) td{color:var(--amber);font-weight:700}
+.rank-table tr:nth-child(2) td{color:#c0c0c0}
+.rank-table tr:nth-child(3) td{color:#cd7f32}
+.rank-medal{font-size:1rem}
+.modal-close{background:var(--card);border:none;border-radius:8px;padding:8px 20px;color:var(--text2);cursor:pointer;font-size:0.85rem;font-family:var(--sans);margin-top:1rem;transition:0.2s;float:right}
+.modal-close:hover{background:var(--card-h)}
+
+/* ── SAFETY QUIZ SPECIAL ── */
+.safety-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem}
+.safety-item{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:0.75rem;font-size:0.8rem;color:var(--text2);cursor:pointer;transition:0.2s;display:flex;align-items:center;gap:0.5rem}
+.safety-item:hover{background:var(--card-h);border-color:var(--border2)}
+.safety-item.selected-correct{background:rgba(34,162,100,0.15);border-color:var(--green2);color:var(--green)}
+.safety-item.selected-wrong{background:rgba(200,50,50,0.1);border-color:var(--red2);color:#f0a0a0}
+
+/* ── CALC WIDGET ── */
+.calc-section{background:var(--bg3);border-radius:12px;padding:1rem 1.25rem;margin-bottom:0.75rem}
+.calc-label{font-size:0.75rem;color:var(--text3);margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:1px}
+.calc-row{display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap}
+.calc-input{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-family:var(--mono);font-size:0.9rem;color:var(--text);width:100px;outline:none;transition:0.2s}
+.calc-input:focus{border-color:var(--green)}
+.calc-unit{font-size:0.8rem;color:var(--text3)}
+.calc-result{background:var(--panel);border:1px solid var(--green2);border-radius:10px;padding:0.75rem 1.25rem;font-family:var(--mono);font-size:1.1rem;font-weight:700;color:var(--green);text-align:center;display:none}
+
+/* ── HINT SYSTEM ── */
+.hint-bar{display:flex;gap:0.6rem;margin-bottom:1rem;flex-wrap:wrap}
+.hint-btn{display:flex;align-items:center;gap:7px;background:var(--bg3);border:1px solid var(--border);border-radius:999px;padding:6px 14px;font-size:0.78rem;cursor:pointer;color:var(--text2);font-family:var(--sans);transition:0.2s}
+.hint-btn:hover:not(:disabled){background:var(--card);border-color:var(--border2)}
+.hint-btn:disabled{opacity:0.38;cursor:not-allowed}
+.hint-btn.rena{border-color:rgba(245,166,35,0.45);color:var(--amber)}
+.hint-btn.rena:hover:not(:disabled){background:rgba(245,166,35,0.08)}
+.hint-btn.rafa{border-color:rgba(127,184,245,0.45);color:#7fb8f5}
+.hint-btn.rafa:hover:not(:disabled){background:rgba(127,184,245,0.08)}
+.hint-btn.used{opacity:0.38;cursor:not-allowed;text-decoration:line-through}
+.hint-avatar{font-size:1.1rem}
+.hint-used-badge{font-size:0.6rem;background:var(--bg3);border-radius:999px;padding:1px 6px;margin-left:4px;color:var(--text3)}
+.hint-modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(12px);z-index:300;align-items:flex-end;justify-content:center;padding-bottom:2rem}
+.hint-modal-bg.open{display:flex;animation:hintFadeIn 0.2s}
+@keyframes hintFadeIn{from{opacity:0}to{opacity:1}}
+.hint-bubble{background:var(--panel);border:1px solid var(--border2);border-radius:20px;padding:1.5rem;max-width:440px;width:92%;box-shadow:0 -8px 40px rgba(0,0,0,0.5)}
+.hint-bubble.rena-bubble{border-color:rgba(245,166,35,0.6);box-shadow:0 -8px 40px rgba(245,166,35,0.1)}
+.hint-bubble.rafa-bubble{border-color:rgba(127,184,245,0.6);box-shadow:0 -8px 40px rgba(127,184,245,0.1)}
+.hint-header{display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem}
+.hint-face{font-size:2.2rem;line-height:1}
+.hint-who{line-height:1.2}
+.hint-who-name{font-weight:800;font-size:1rem}
+.hint-who-name.rena-name{color:var(--amber)}
+.hint-who-name.rafa-name{color:#7fb8f5}
+.hint-who-role{font-size:0.72rem;color:var(--text3)}
+.hint-text{font-size:0.9rem;color:var(--text2);line-height:1.7;background:var(--bg3);border-radius:12px;padding:1rem;margin-bottom:1rem;font-style:italic}
+.hint-close{width:100%;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:0.85rem;color:var(--text2);cursor:pointer;font-family:var(--sans);transition:0.2s}
+.hint-close:hover{background:var(--card-h)}
+
+/* ── RANK POSITION SCREEN ── */
+.rank-reveal{text-align:center;padding:2rem 1.5rem}
+.rank-pos-badge{font-size:5rem;display:block;filter:drop-shadow(0 0 24px rgba(245,166,35,0.5));animation:pulse 2s infinite;margin-bottom:0.5rem}
+.rank-pos-label{font-size:0.75rem;text-transform:uppercase;letter-spacing:2px;color:var(--text3);margin-bottom:0.25rem}
+.rank-pos-number{font-family:var(--mono);font-size:3.5rem;font-weight:700;line-height:1;margin-bottom:0.25rem}
+.rank-pos-number.gold{color:var(--amber)}
+.rank-pos-number.silver{color:#c0c0c0}
+.rank-pos-number.bronze{color:#cd7f32}
+.rank-pos-number.other{color:var(--green)}
+.rank-pos-total{font-size:0.85rem;color:var(--text3);margin-bottom:1.25rem}
+.rank-pos-score{display:inline-block;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:0.6rem 1.5rem;font-family:var(--mono);font-size:1rem;color:var(--text2);margin-bottom:1.5rem}
+.rank-countdown{font-size:0.78rem;color:var(--text3);margin-top:1rem}
+
+.mobile-swipe-hint{font-size:0.6rem;color:var(--text3);white-space:nowrap;padding:0 0.5rem;align-self:center;flex-shrink:0;opacity:0.6}
+@media(max-width:700px){#mobileSwipeHint{display:block!important}}
+
+/* ── ADMIN PANEL ── */
+.admin-tab{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 16px;font-size:0.8rem;font-weight:600;color:var(--text3);cursor:pointer;font-family:var(--sans);transition:0.2s}
+.admin-tab.active{background:var(--green3);border-color:var(--green2);color:var(--green)}
+.admin-tab:hover:not(.active){background:var(--card-h)}
+.admin-user-row{display:flex;align-items:center;gap:0.75rem;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:0.7rem 1rem;margin-bottom:0.5rem;cursor:pointer;transition:0.2s}
+.admin-user-row:hover{background:var(--card);border-color:var(--border2)}
+.admin-user-row .aur-name{font-weight:700;font-size:0.88rem;flex:1;color:var(--text)}
+.admin-user-row .aur-stats{font-size:0.72rem;color:var(--text3)}
+.admin-user-row .aur-pts{font-family:var(--mono);font-size:0.8rem;color:var(--amber)}
+.admin-danger-btn{background:linear-gradient(135deg,#c0392b,#922b21);border:none;border-radius:8px;padding:10px 20px;color:white;font-size:0.85rem;font-weight:700;cursor:pointer;font-family:var(--sans);transition:0.2s}
+.admin-danger-btn:hover{transform:scale(0.97)}
+.admin-cancel-btn{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:9px 20px;color:var(--text2);font-size:0.85rem;cursor:pointer;font-family:var(--sans);transition:0.2s}
+.admin-cancel-btn:hover{background:var(--card-h)}
+.admin-badge{display:inline-block;background:linear-gradient(135deg,var(--amber2),var(--amber3));color:white;font-size:0.6rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.free-play-banner{background:linear-gradient(135deg,rgba(245,166,35,0.15),rgba(245,166,35,0.05));border:1px solid rgba(245,166,35,0.5);border-radius:10px;padding:6px 14px;font-size:0.75rem;font-weight:700;color:var(--amber);display:none;align-items:center;gap:6px}
+.free-play-banner.show{display:flex}
+
+/* ── RESPONSIVE — MOBILE FIRST ── */
+
+/* Tablet / small desktop */
+@media(max-width:900px){
+  #content{grid-template-columns:220px 1fr}
+  .practice-area{padding:1rem}
+}
+
+/* ── MOBILE — stack sidebar above content ── */
+@media(max-width:700px){
+  /* Override desktop grid — use flex column instead */
+  #content{display:flex!important;flex-direction:column!important;grid-template-columns:none!important}
+
+  /* Esconde a barra de navegação no mobile — práticas acessíveis pelo menu principal */
+  #sidebar{display:none!important}
+
+  /* Sidebar: thin horizontal scrollable icon strip */
+  #sidebar{
+    width:100%!important;height:auto!important;max-height:none!important;
+    flex-direction:row!important;flex-wrap:nowrap!important;align-items:center;
+    overflow-x:auto!important;overflow-y:hidden!important;
+    -webkit-overflow-scrolling:touch;
+    padding:0.4rem 0.5rem;gap:0.35rem;
+    border-right:none!important;border-bottom:1px solid var(--border);
+    background:var(--bg2);scrollbar-width:none;
+  }
+  #sidebar::-webkit-scrollbar{display:none}
+  .sb-header,.prog-section{display:none!important}
+
+  /* Each tile: compact icon + tiny name */
+  .practice-tile{
+    flex-direction:column!important;align-items:center!important;
+    text-align:center;justify-content:center;
+    min-width:54px!important;max-width:62px!important;
+    padding:0.35rem 0.25rem!important;
+    border-radius:10px;flex-shrink:0;gap:0.1rem;
+  }
+  .pt-icon{font-size:1.25rem!important}
+  .pt-name{
+    font-size:0.48rem!important;line-height:1.1;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    max-width:58px;
+  }
+  .pt-status,.pt-done-check{display:none!important}
+  /* Show a tiny ✅ dot for done tiles */
+  .practice-tile.done .pt-icon::after{content:" ✓";font-size:0.6rem;color:var(--green)}
+
+  /* Main fills rest */
+  #main{flex:1!important;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+
+  /* Topbar */
+  #topbar{padding:0.45rem 0.6rem;gap:0.35rem;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  #topbar::-webkit-scrollbar{display:none}
+  .tb-logo{font-size:1.1rem}.tb-title{font-size:0.5rem;letter-spacing:1px}.tb-user{font-size:0.75rem}
+  .tb-brand{gap:0.4rem}.tb-stats{gap:0.3rem;flex-wrap:nowrap;flex-shrink:0}
+  .stat-pill{font-size:0.6rem;padding:3px 7px;white-space:nowrap}
+  .reagent-bar{font-size:0.6rem;gap:3px}.rbar-track{width:40px}
+  #rankBtn{font-size:0.6rem;padding:3px 8px}
+
+  /* Login */
+  .login-card{padding:1.5rem 1.1rem;border-radius:1.4rem;margin:0.75rem}
+  .login-title{font-size:1.4rem}.login-logo{font-size:2.2rem}
+
+  /* Welcome */
+  .welcome-screen{padding:0.85rem}
+  .welcome-hero{font-size:1.3rem}.welcome-sub{font-size:0.78rem}
+  .welcome-grid{grid-template-columns:1fr 1fr;gap:0.45rem}
+  .wc-icon{font-size:1.3rem}.wc-title{font-size:0.7rem}.wc-desc{font-size:0.6rem}
+
+  /* Practice area */
+  .practice-area{padding:0.7rem}
+  .prac-icon{font-size:1.7rem}.prac-name{font-size:1rem}.prac-num{font-size:0.5rem}
+
+  /* Quiz */
+  .quiz-card{padding:0.85rem}
+  .qc-text{font-size:0.9rem;line-height:1.5}
+  .options-grid{grid-template-columns:1fr}
+  .opt-btn{padding:0.8rem 0.9rem;font-size:0.82rem;min-height:50px}
+
+  /* Hints */
+  .hint-bar{gap:0.35rem}.hint-btn{font-size:0.68rem;padding:5px 9px;flex:1}
+
+  /* Feedback */
+  .eny-avatar{font-size:1.5rem}.eny-text{font-size:0.8rem}.eny-bubble{padding:0.7rem 0.85rem}
+
+  /* Buttons */
+  .btn-primary,.btn-secondary,.btn-next,.btn-exit{min-height:46px;font-size:0.82rem;padding:10px 14px}
+  .drop-btn{min-height:48px;font-size:0.82rem}
+
+  /* Mini game */
+  .mini-card{padding:0.8rem}.mini-h{font-size:0.92rem}.mini-desc{font-size:0.78rem}
+
+  /* Completion */
+  .comp-stats{grid-template-columns:1fr 1fr}
+  .comp-title{font-size:1.2rem}.rank-pos-number{font-size:2rem}.rank-pos-badge{font-size:2.8rem}
+
+  /* Modals */
+  .modal-box{padding:1.1rem;border-radius:14px;max-height:88vh}
+  .hint-bubble{padding:1rem;border-radius:14px}.hint-text{font-size:0.8rem}
+  .hint-modal-bg{padding-bottom:0.75rem}
+}
+
+/* Very small phones (≤380px) */
+@media(max-width:380px){
+  .welcome-grid{grid-template-columns:1fr}
+  .prac-name{font-size:0.88rem}.login-title{font-size:1.2rem}
+  .hint-bar{flex-direction:column}.hint-btn{width:100%;justify-content:center}
+  .stat-pill.blue{display:none}
+  .practice-tile{min-width:48px!important;max-width:54px!important}
+  .pt-name{font-size:0.42rem!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ LOGIN SCREEN ═══════════ -->
+<div id="loginScreen">
+  <div class="login-bg">
+    <svg viewBox="0 0 1200 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="200" cy="200" r="300" stroke="#3dd68c" stroke-width="1" opacity="0.3"/>
+      <circle cx="1000" cy="600" r="250" stroke="#f5a623" stroke-width="1" opacity="0.2"/>
+      <circle cx="600" cy="100" r="180" stroke="#3dd68c" stroke-width="0.5"/>
+      <line x1="0" y1="400" x2="1200" y2="400" stroke="#3dd68c" stroke-width="0.5" stroke-dasharray="8 12"/>
+      <line x1="600" y1="0" x2="600" y2="800" stroke="#f5a623" stroke-width="0.5" stroke-dasharray="8 12"/>
+      <text x="100" y="700" font-size="80" fill="#3dd68c" opacity="0.05" font-family="monospace">H₂SO₄</text>
+      <text x="800" y="150" font-size="60" fill="#f5a623" opacity="0.05" font-family="monospace">KMnO₄</text>
+      <text x="400" y="500" font-size="50" fill="#3dd68c" opacity="0.04" font-family="monospace">EDTA</text>
+      <text x="900" y="400" font-size="45" fill="#f5a623" opacity="0.04" font-family="monospace">CuSO₄</text>
+    </svg>
+  </div>
+  <div class="login-card">
+    <div class="login-logo">⚗️</div>
+    <div class="login-inst">IQSC · USP · SQM 7500034 · 2026</div>
+    <div class="login-title">Laboratório de<br>Análise Quantitativa</div>
+    <div class="login-sub">Digite seu nome e senha para entrar. Se for seu primeiro acesso, um perfil será criado.</div>
+
+    <div id="loginForm">
+      <input type="text" id="analystName" class="login-input" placeholder="🔬 Seu nome completo" maxlength="40" autocomplete="username">
+      <input type="password" id="analystPass" class="login-input" placeholder="🔒 Senha" maxlength="40" autocomplete="current-password" style="margin-top:0">
+      <div id="loginError" style="display:none;color:#f08080;font-size:0.78rem;margin:-0.5rem 0 0.75rem;text-align:left;padding:0 4px"></div>
+      <button id="loginBtn" class="login-btn">⚗️ ENTRAR NO LABORATÓRIO</button>
+    </div>
+
+    <div class="login-prof">
+      <strong>Profa. Dra. Eny M. Vieira</strong><br>
+      Técnica: <strong>Renatinha</strong> · Monitora: <strong>Rafaela</strong>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MAIN APP ═══════════ -->
+<div id="app">
+
+  <!-- TOP BAR -->
+  <div id="topbar">
+    <div class="tb-brand">
+      <span class="tb-logo">⚗️</span>
+      <div class="tb-name-block">
+        <div class="tb-title">Lab Analítico · IQSC/USP</div>
+        <div class="tb-user" id="topUser">—</div>
+      </div>
+    </div>
+    <div class="tb-stats">
+      <div class="stat-pill gold">⭐ <span id="topScore">0</span> pts</div>
+      <div class="stat-pill blue">📋 <span id="topDone">0</span>/10 práticas</div>
+      <div class="reagent-bar">
+        🧴 <span id="topVol">100</span>mL
+        <div class="rbar-track"><div id="topVolBar" class="rbar-fill" style="width:100%"></div></div>
+      </div>
+      <div class="free-play-banner" id="freePlayBanner">🎮 MODO LIVRE — sem ranking</div>
+      <button id="rankBtn">🏆 Ranking</button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div id="content">
+    <!-- SIDEBAR -->
+    <div id="sidebar">
+      <div class="sb-header">Práticas</div>
+      <div id="practiceList"></div>
+      <div class="prog-section">
+        <div class="prog-label"><span>Progresso geral</span><span id="progPct">0%</span></div>
+        <div class="prog-track"><div id="progFill" class="prog-fill" style="width:0%"></div></div>
+      </div>
+      <!-- Mobile only: swipe hint -->
+      <div style="display:none" id="mobileSwipeHint" class="mobile-swipe-hint">← deslize →</div>
+    </div>
+
+    <!-- MAIN -->
+    <div id="main">
+      <div id="mainContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- HINT MODAL -->
+<div id="hintModal" class="hint-modal-bg">
+  <div class="hint-bubble" id="hintBubble">
+    <div class="hint-header">
+      <div class="hint-face" id="hintFace">👩‍🔬</div>
+      <div class="hint-who">
+        <div class="hint-who-name" id="hintName">—</div>
+        <div class="hint-who-role" id="hintRole">—</div>
+      </div>
+    </div>
+    <div class="hint-text" id="hintText">—</div>
+    <button class="hint-close" onclick="closeHint()">Entendido, obrigado(a)! ✨</button>
+  </div>
+</div>
+
+<!-- RANKING MODAL -->
+<div id="rankModal" class="modal-bg">
+  <div class="modal-box">
+    <h2>🏅 Ranking dos Analistas</h2>
+    <table class="rank-table">
+      <thead><tr><th>#</th><th>Analista</th><th>⭐ Pts</th><th>📋 Práticas</th></tr></thead>
+      <tbody id="rankBody"></tbody>
+    </table>
+    <button class="modal-close" id="rankClose">Fechar</button>
+  </div>
+</div>
+
+<!-- ADMIN PANEL MODAL -->
+<div id="adminModal" class="modal-bg">
+  <div class="modal-box" style="max-width:560px">
+    <h2>🛡️ Painel Administrativo <span style="font-size:0.7rem;color:var(--text3);font-weight:400">· acesso restrito</span></h2>
+
+    <!-- Mode toggle -->
+    <div style="display:flex;gap:0.5rem;margin-bottom:1.25rem;flex-wrap:wrap">
+      <button class="admin-tab active" id="tabManage" onclick="adminTab('manage')">👥 Gerenciar Alunos</button>
+      <button class="admin-tab" id="tabPlay" onclick="adminTab('play')">🎮 Modo Livre</button>
+    </div>
+
+    <!-- TAB: Manage -->
+    <div id="adminManage">
+      <div style="font-size:0.75rem;color:var(--text3);margin-bottom:0.75rem">Clique em um analista para ver opções. Você (Rafaela) não aparece no ranking e não pode ser apagada.</div>
+      <div id="adminUserList"></div>
+      <div id="adminConfirm" style="display:none;background:rgba(200,50,50,0.1);border:1px solid rgba(200,50,50,0.4);border-radius:12px;padding:1rem;margin-top:0.75rem">
+        <div id="adminConfirmText" style="font-size:0.88rem;color:var(--text2);margin-bottom:0.75rem"></div>
+        <div style="display:flex;gap:0.5rem">
+          <button class="admin-danger-btn" id="adminConfirmYes">✅ Confirmar</button>
+          <button class="admin-cancel-btn" id="adminConfirmNo" onclick="document.getElementById('adminConfirm').style.display='none'">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Free Play -->
+    <div id="adminPlay" style="display:none">
+      <div style="font-size:0.88rem;color:var(--text2);line-height:1.7;margin-bottom:1rem">
+        No <strong>Modo Livre</strong> você pode jogar normalmente sem que seus pontos ou respostas sejam salvos no ranking ou no banco de dados. Ideal para testar o jogo ou demonstrar para os alunos.
+      </div>
+      <div style="background:var(--bg3);border-radius:12px;padding:1rem;margin-bottom:1rem;border:1px solid var(--border)">
+        <div style="font-size:0.75rem;color:var(--green);text-transform:uppercase;letter-spacing:1px;margin-bottom:0.4rem">🎮 Modo Livre ativo</div>
+        <div style="font-size:0.82rem;color:var(--text2)">Nada será salvo. Todas as práticas desbloqueadas. Sem ranking.</div>
+      </div>
+      <button class="btn-primary" style="width:100%" onclick="enterFreePlay()">🚀 Entrar no Modo Livre</button>
+    </div>
+
+    <button class="modal-close" id="adminClose" onclick="closeAdmin()">Fechar</button>
+  </div>
+</div>
+
+<!-- ADMIN PLAYER DETAIL MODAL -->
+<div id="adminDetailModal" class="modal-bg">
+  <div class="modal-box" style="max-width:420px">
+    <h2 id="adminDetailName" style="font-size:1.1rem">—</h2>
+    <div id="adminDetailStats" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.6rem;margin:1rem 0"></div>
+    <div style="display:flex;flex-direction:column;gap:0.6rem">
+      <button class="admin-danger-btn" id="adminDeleteBtn">🗑️ Apagar este analista</button>
+      <button class="admin-cancel-btn" onclick="closeAdminDetail()">← Voltar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  DATA: 11 PRÁTICAS COM QUESTÕES DA APOSTILA
+// ═══════════════════════════════════════════════════════
+const PRACTICES = [
+  {
+    id:0, icon:'📏', name:'Prática 1 – Erros e Medidas',
+    intro:'Toda medida experimental possui incerteza. Esta prática aborda erros sistemáticos, aleatórios e o uso correto de vidraria volumétrica.',
+    miniType:'bureta',
+    qs:[
+      { q:'Na Prática 1, você mede o mesmo volume de água com proveta, pipeta e bureta e depois pesa. Qual grandeza você está comparando entre os instrumentos?',
+        opts:['Precisão e exatidão de cada vidraria','Apenas a temperatura da água','A cor da água destilada','O peso da vidraria vazia'],
+        correct:0, expl:'A apostila define: precisão é a concordância entre medidas repetidas; exatidão é a concordância com o valor real (densidade tabelada). A prática compara esses dois parâmetros entre os 4 instrumentos volumétricos.',
+        hints:{rena:'Pensa assim: precisão = as bolinhas no alvo todas juntas (mas podem estar longe do centro). Exatidão = as bolinhas perto do centro. Você pode ter um mas não o outro! A bureta é precisa e exata — a proveta é menos precisa e menos exata.', rafa:'A apostila usa a densidade da água como valor de referência (valor teórico). Erro absoluto = |valor medido − valor tabelado|. Quanto menor o erro absoluto, maior a exatidão. A faixa de densidade (máx − mín) mede a precisão.'} },
+      { q:'A apostila da Prática 1 instrui a registrar o volume medido com a proveta e bureta com quantas casas decimais?',
+        opts:['Bureta: 2 casas (0,01 mL) · Proveta: 1 casa (0,1 mL)','Ambas com 3 casas decimais','Ambas com 1 casa decimal','Bureta: 1 casa · Proveta: 2 casas'],
+        correct:0, expl:'Buretas devem ser lidas ao mais próximo de 0,01 mL (2 casas decimais). Provetas são instrumentos menos precisos, lidos com 1 casa decimal. Cada instrumento tem limite de algarismos significativos definido pela sua escala.',
+        hints:{rena:'A resolução da vidraria define quantas casas você pode registrar! Bureta tem divisões de 0,1 mL e você estima a décima parte delas → 0,01 mL. Proveta tem divisões maiores → 0,1 mL. Escrever mais casas do que a vidraria permite é um erro!', rafa:'Algarismos significativos: toda medição tem um último dígito estimado (incerto). Na bureta: se a escala vai de 0,1 em 0,1 mL, o dígito 0,01 é estimado — logo registra com 2 casas. Mais casas = dados fictícios; menos casas = perda de informação.'} },
+      { q:'Como a apostila orienta a proceder para diluir ácidos concentrados com segurança?',
+        opts:['Adicionar o ácido lentamente à água, agitando com bastão de vidro','Adicionar água ao ácido, pois o ácido é mais denso','Misturar simultaneamente em um béquer grande','Aquecer a água primeiro para facilitar a dissolução'],
+        correct:0, expl:'A apostila é explícita: "Para diluir ácidos concentrados, derrame lentamente o ácido em água, agitando continuamente com um bastão. Jamais coloque água no ácido." A inversão pode causar projeção violenta pelo calor liberado.',
+        hints:{rena:'Macete: "AA" — Ácido na Água. A dissolução libera muito calor. Se colocar água no ácido, a água ferve imediatamente e projeta ácido corrosivo. Sempre o contrário: ácido no grande volume de água, devagar e com agitação constante!', rafa:'Termoquímica: H₂SO₄ concentrado libera muito calor ao diluir. Adicionando ácido na água, o calor se dissipa no grande volume de água sem ferver. Invertendo, o volume pequeno de água ferve instantaneamente — é uma das regras mais importantes de segurança do lab!'} },
+      { q:'Na Prática 1, qual o procedimento correto para pesar um béquer antes de adicionar a água?',
+        opts:['Usar pinça ou luva — nunca tocar com a mão nua','Segurar firmemente com as duas mãos para não cair','Enxugar o béquer com papel toalha e pesar imediatamente','Pesar qualquer béquer disponível, independente de estar seco'],
+        correct:0, expl:'A apostila alerta: "suas impressões digitais podem ser pesadas durante o processo de pesagem. Assim, sempre evite tocar sem luva os recipientes que você irá pesar." A gordura dos dedos altera a massa medida na balança analítica (precisão de 0,0001 g).',
+        hints:{rena:'Em balança analítica (0,0001 g) você consegue medir a gordura dos dedos! Usa pinça, espátula ou luva. O béquer também precisa estar seco (água adiciona massa) e na temperatura ambiente (objeto quente cria corrente de ar que desestabiliza a balança).', rafa:'Os outros erros clássicos de pesagem da apostila: balança não zerada antes de usar, porta da balança aberta durante leitura (corrente de ar), vibração na bancada, e recipiente não completamente seco. Cada 0,1 mg conta quando trabalhamos com 4 casas decimais!'} }
+    ]
+  },
+  {
+    id:1, icon:'💧', name:'Prática 2 – Água de Hidratação',
+    intro:'Determinação gravimétrica da água de hidratação em CuSO₄·5H₂O, BaCl₂·2H₂O e absorção de água em CaCl₂ anidro.',
+    miniType:'heating',
+    qs:[
+      { q:'Qual é a fórmula do sulfato de cobre pentahidratado?',
+        opts:['CuSO₄·5H₂O','CuSO₄·H₂O','CuSO₄·2H₂O','CuSO₄ anidro'],
+        correct:0, expl:'O sulfato de cobre pentahidratado tem 5 moléculas de água na estrutura cristalina. Ao ser aquecido na mufla a 400°C por 90 minutos, perde essas águas tornando-se anidro.',
+        hints:{rena:'CuSO₄·5H₂O é azul-vivo (lindo!). Quando aquece e perde as 5 águas, vira CuSO₄ anidro que é BRANCO. Se deixar na bancada ele volta a absorver água e fica azul de novo — por isso o dessecador é essencial!', rafa:'As 5 águas do CuSO₄ são de coordenação: 4 ligadas ao Cu²⁺ e 1 por ponte de hidrogênio ao sulfato. São perdidas em etapas: primeiro 4 a ~110°C, depois 1 a ~200°C. A mufla a 400°C garante anidro completo.'} },
+      { q:'O que é "água de oclusão" em sólidos cristalinos?',
+        opts:['Água retida em cavidades microscópicas do cristal','Água ligada quimicamente à molécula','Água na superfície por adsorção','Água formada na decomposição térmica'],
+        correct:0, expl:'Água de oclusão está presa em cavidades microscópicas irregulares do sólido cristalino, e não está em equilíbrio com a atmosfera ambiente.',
+        hints:{rena:'Pensa assim: água de hidratação é "ingrediente da receita", água de oclusão é "bolha de ar que ficou presa". Uma faz parte da estrutura, a outra ficou presa por acidente nas imperfeições do cristal.', rafa:'Hierarquia: água de constituição (forma H₂O ao decompor) > água de hidratação (na estrutura cristalina) > água de oclusão (presa em cavidades) > água de adsorção (superfície). A questão provavelmente vai pedir essa distinção!'} },
+      { q:'Qual é o número de águas de hidratação do BaCl₂ hidratado (cloreto de bário)?',
+        opts:['2 (BaCl₂·2H₂O)','5 (BaCl₂·5H₂O)','1 (BaCl₂·H₂O)','3 (BaCl₂·3H₂O)'],
+        correct:0, expl:'O cloreto de bário forma o di-hidratado BaCl₂·2H₂O. Na prática, ele é aquecido a 120-130°C até peso constante.',
+        hints:{rena:'BaCl₂ tem 2 águas, CuSO₄ tem 5. Lembra: Ba tem 2 (como 2 sílabas em "bá-rio"), Cu tem 5 (como os dedos da mão!). Brincadeira, mas ajuda a memorizar. A temperatura de secagem do BaCl₂ é só 120-130°C — bem menos que o Cu!', rafa:'Pra calcular: se perder X g de água num sal com MM_sal, o n° de águas = (X/18) ÷ (massa_anidra/MM_sal_anidro). Pro BaCl₂ (MM_anidro=208,23): sempre dará ~2. Vale conferir com o teórico!'} },
+      { q:'Qual a função do dessecador ao resfriar amostras aquecidas?',
+        opts:['Resfriar a amostra sem reidratação','Acelerar o resfriamento','Filtrar impurezas','Armazenar o cadinho'],
+        correct:0, expl:'O dessecador contém agente dessecante (ex: sílica gel) que absorve a umidade, evitando que a amostra anidra reidrate durante o resfriamento, o que alteraria a massa.',
+        hints:{rena:'Sequência correta: calcinação → mufla → DESSECADOR (tampa fechada, espera esfriar) → balança. Se pesar quente, o ar quente do cadinho empurra o prato e dá leitura errada. E sempre anota o número do dessecador!', rafa:'O CaCl₂ anidro (no dessecador) é tão ávido por água que absorve qualquer umidade do ar. Mas atenção: se o dessecador estiver saturado (CaCl₂ todo virou CaCl₂·2H₂O), não funciona mais — trocar o agente dessecante!'} }
+    ]
+  },
+  {
+    id:2, icon:'⚙️', name:'Prática 3 – Determinação de Ferro',
+    intro:'Determinação de ferro em limonita por precipitação de Fe³⁺ com NH₄OH, seguida de calcinação a Fe₂O₃.',
+    miniType:'gravimetry',
+    miniData:{ type:'molar_mass', compound:'Fe₂O₃', molar_mass:159.69, elem:'Fe', elem_mass:55.845, n_elem:2, hint:'Massa molar do Fe₂O₃: 159,69 g/mol. Cada mol contém 2 mol de Fe (55,845 g/mol).' },
+    qs:[
+      { q:'Qual reagente é usado para precipitar o Fe³⁺ na determinação gravimétrica de ferro?',
+        opts:['NH₄OH (hidróxido de amônio)','NaOH (hidróxido de sódio)','Na₂CO₃ (carbonato de sódio)','H₂S (sulfeto de hidrogênio)'],
+        correct:0, expl:'O método baseia-se em: Fe³⁺ + 3 NH₄OH → Fe(OH)₃↓ + 3 NH₄⁺. Usa-se NH₄OH e não NaOH pois é mais seletivo e evita co-precipitação de outros metais.',
+        hints:{rena:'O Fe(OH)₃ é um precipitado vermelho-ferrugem gelatinoso. Ao adicionar NH₄OH, vê a solução ficar barrenta e alaranjada — é o Fe(OH)₃ formando! Aquece a ~70°C pra ajudar a coagular e facilitar a filtração.', rafa:'Por que NH₄OH e não NaOH? O NH₄⁺ presente como eletrólito ajuda a coagular o coloide de Fe(OH)₃ e evita peptização. NaOH em excesso poderia co-precipitar outros hidróxidos. Seletividade é a chave da gravimetria!'} },
+      { q:'Para testar se o precipitado de Fe(OH)₃ está bem lavado, usa-se:',
+        opts:['Solução de AgNO₃ (teste para cloreto)','Papel de pH universal','Solução de NH₄OH','BaCl₂ para sulfato'],
+        correct:0, expl:'A lavagem usa NH₄NO₃ 1% alcalinizado. O precipitado está bem lavado quando a água de lavagem NÃO dá reação positiva com AgNO₃ (ausência de cloreto).',
+        hints:{rena:'Teste do AgNO₃: pinga uma gota da água de lavagem numa placa de porcelana, adiciona uma gota de AgNO₃. Branco leitoso = ainda tem Cl⁻, continua lavando. Cristalino = está lavado! São necessários ~200 mL de solução de lavagem.', rafa:'Por que lavar o Cl⁻? Porque o H₂SO₄ e HCl usados na digestão deixam Cl⁻ no precipitado. Se levar pra mufla com Cl⁻, ele pode reagir com o Fe₂O₃ formado e dar resultado errado. A lavagem garante que só Fe(OH)₃ vai pra calcinação.'} },
+      { q:'A que temperatura mínima é realizada a calcinação final do Fe(OH)₃ para obter Fe₂O₃?',
+        opts:['600°C','200°C','400°C','1200°C'],
+        correct:0, expl:'O procedimento indica: calcinar a 600°C até queima total do papel de filtro, depois elevar para 1000°C por 30 minutos, obtendo Fe₂O₃ puro e estável.',
+        hints:{rena:'Dois estágios de temperatura: primeiro 600°C pra queimar o papel de filtro (sem isso, o papel deixa carbono que reduz o Fe₂O₃). Depois 1000°C por 30 min pra garantir Fe₂O₃ puro e estequiométrico. Nunca pula etapas!', rafa:'2Fe(OH)₃ → Fe₂O₃ + 3H₂O. A estequiometria é exata — por isso se pesa o Fe₂O₃ e calcula o Fe pela fórmula. A forma de precipitação importa: Fe₂O₃ é estável, não higroscópico, e é a forma gravimétrica ideal.'} },
+      { q:'Por que se adiciona NH₄NO₃ durante a precipitação do ferro?',
+        opts:['Para coagular o coloide Fe(OH)₃','Para oxidar o Fe²⁺ a Fe³⁺','Para acidificar o meio','Para mascarar interferentes'],
+        correct:0, expl:'O Fe(OH)₃ é um coloide gelatinoso difícil de filtrar. O NH₄NO₃ fornece eletrólitos que coagulam o coloide, facilitando a filtração e lavagem.',
+        hints:{rena:'Sem NH₄NO₃, o Fe(OH)₃ forma partículas coloidais tão pequenas que passam pelo papel de filtro — você perde amostra! O NH₄NO₃ ajuda as partículas a "grudar" entre si (coagulação) e ficam grandes o suficiente pra filtrar.', rafa:'Efeito do eletrólito na coagulação (regra de Schulze-Hardy): íons do eletrólito neutralizam as cargas superficiais do coloide, permitindo que as partículas se aproximem e agreguem. NH₄NO₃1% + gotas de NH₄OH = condição perfeita pra coagular Fe(OH)₃.'} }
+    ]
+  },
+  {
+    id:3, icon:'🥇', name:'Prática 4 – Determinação de Níquel',
+    intro:'Determinação de Ni²⁺ em liga metálica por precipitação com dimetilglioxima (DMG) em pH 5–9.',
+    miniType:'color',
+    miniData:{ answer:'vermelho-vivo', options:['vermelho-vivo','azul','amarelo','incolor','verde-escuro'], correct:0,
+      hint:'O quelato Ni(DMG)₂ é insolúvel e de coloração característica. Pense numa liga metálica amarelada que produz um precipitado brilhante.' },
+    qs:[
+      { q:'Qual reagente é específico e seletivo para o íon Ni²⁺?',
+        opts:['Dimetilglioxima (DMG)','EDTA','Tioureia','H₂S'],
+        correct:0, expl:'A DMG (dimetilglioxima) forma com o Ni²⁺ um quelato de cor vermelha intensa e insolúvel em pH 5–9. É altamente seletivo — outros metais requerem pH diferente.',
+        hints:{rena:'DMG é um reagente orgânico amarelo-claro em solução alcoólica. Quando encontra o Ni²⁺ no pH certo (5–9), forma aquele quelato vermelho-vivo espetacular! Se não aparecer vermelho, ou não tem Ni²⁺ ou o pH está errado.', rafa:'A DMG é bidentada: os dois grupos oxima (-C=N-OH) quelam o Ni²⁺ formando um anel de 5 membros muito estável. A estabilidade vem dos anéis quelato + ligações N→O intramoleculares. Isso explica a altíssima seletividade pelo Ni²⁺.'} },
+      { q:'Qual é o intervalo de pH ideal para precipitar Ni(DMG)₂?',
+        opts:['5 a 9','1 a 3','10 a 12','Qualquer pH'],
+        correct:0, expl:'A apostila especifica pH entre 5 e 9. Em pH < 5 a DMG está protonada e não forma quelato. Em pH > 9, Ni(OH)₂ pode precipitar junto.',
+        hints:{rena:'pH < 5: a DMG não funciona (está protonada). pH 5–9: zona perfeita, só Ni²⁺ precipita com DMG. pH > 9: o Ni²⁺ começa a precipitar como Ni(OH)₂ verde — aí você contamina o resultado. Monitora o pH o tempo todo!', rafa:'Após neutralizar com NH₄OH, acidifica levemente com HCl até pH 5–7. O NH₄OH que adiciona depois alcaliniza só o suficiente (pH < 9). É um equilíbrio: ácido cítrico mascara interferentes, NH₄OH ajusta pH, DMG precipita só o Ni²⁺.'} },
+      { q:'Com qual solvente se lava o precipitado de Ni(DMG)₂?',
+        opts:['Metanol (20 mL)','Água quente','Acetona','HCl diluído'],
+        correct:0, expl:'O precipitado é lavado com 20 mL de metanol. Isso remove traços de DMG livre sem dissolver o quelato de níquel, que tem baixa solubilidade em álcool.',
+        hints:{rena:'O metanol lava a DMG que sobrou (ela dissolve em álcool) mas não dissolve o Ni(DMG)₂ (insolúvel em álcool). Se lavar com água, perde um pouquinho do precipitado — o Ni(DMG)₂ tem Kps baixo mas não nulo em água!', rafa:'Solubilidade do Ni(DMG)₂: ~0,05 mg/mL em água. Parece pouco, mas numa lavagem com 200 mL de água perderia ~10 mg — significativo numa amostra de 100–200 mg de Ni! Metanol resolve esse problema elegantemente.'} },
+      { q:'Por que se adicionam ácido cítrico ou tartárico antes da precipitação do níquel?',
+        opts:['Para complexar metais interferentes (Fe, Al, etc.)','Para ajustar o pH','Para oxidar o Ni²⁺','Para dissolver a liga'],
+        correct:0, expl:'Ácido cítrico ou tartárico forma complexos solúveis com Fe³⁺, Al³⁺ e outros metais, mascarando-os e evitando co-precipitação com a DMG.',
+        hints:{rena:'A liga metálica tem Fe, Cr, e outros metais além do Ni. Sem o ácido cítrico/tartárico, esses outros metais também precipitariam (Fe³⁺ precipita com DMG em pH alto). O mascarante "ocupa" esses metais pra que a DMG só veja o Ni²⁺!', rafa:'Mascaramento é uma das técnicas mais elegantes da química analítica. O citrato ou tartarato forma complexos solúveis com Fe³⁺ (log K ~ 11) e Al³⁺, removendo-os da competição pelo DMG. Só o Ni²⁺ fica livre pra reagir na faixa de pH 5–9.'} }
+    ]
+  },
+  {
+    id:4, icon:'🧴', name:'Prática 5 – Alcalimetria',
+    intro:'Padronização de NaOH com biftalato de potássio. Titulação de antiácido (retorno) e ácido fosfórico.',
+    miniType:'titration',
+    miniData:{ analyte:'Ftalato ácido de potássio', titrant:'NaOH', indicator:'fenolftaleína', eq_vol:24.7, color_start:'incolor', color_end:'rosa claro' },
+    qs:[
+      { q:'Qual é o padrão primário utilizado para padronizar a solução de NaOH?',
+        opts:['Ftalato ácido de potássio (biftalato)','HCl concentrado','Na₂CO₃ (carbonato de sódio)','Ácido oxálico'],
+        correct:0, expl:'O biftalato de potássio (C₆H₄(COOH)(COOK), PM=204,22 g/mol) é padrão primário ideal: estável, de alta pureza, alta massa molar (reduz erros de pesagem) e não higroscópico.',
+        hints:{rena:'O biftalato é seco em estufa a 105°C por 2h antes de usar — por quê? Pra garantir que não tem umidade que falsificaria a massa pesada. Pesa ~0,6 g com 4 casas decimais e dissolve em 75 mL de água milli-Q ou fervida!', rafa:'Critérios do padrão primário: alto PM (0,6 g/204,22 = 0,003 mol → erro de pesagem de 0,0001 g só representa 0,003% do total), estável ao ar, não higroscópico, reage estequiometricamente. Biftalato cumpre todos — é o padrão mais usado em alcalimetria!'} },
+      { q:'Qual indicador é usado na padronização do NaOH com biftalato?',
+        opts:['Fenolftaleína','Alaranjado de metila','Timolftaleína','Azul de bromotimol'],
+        correct:0, expl:'Fenolftaleína (pH 8,2–10). A viragem é de incolor para rosa claro persistente. O ponto final é a cor rosa que persiste por >30 segundos.',
+        hints:{rena:'Rosa claro que FICA 30 segundos = chegou no ponto final! Rosa que some = ainda não chegou, adiciona mais uma gotinha. Rosa intenso = passou! A fenolftaleína funciona bem aqui porque o ponto de equivalência biftalato/NaOH está em pH ~8,7 — dentro do intervalo do indicador.', rafa:'Se a cor ficar rosa intenso, você superou o ponto de equivalência. Refaz com nova alíquota! Os dois volumes de NaOH gasto não podem diferir mais de 0,003 mol/L na concentração calculada — se diferir mais, padroniza de novo.'} },
+      { q:'Por que a água usada no preparo do NaOH deve ser fervida?',
+        opts:['Para eliminar CO₂ dissolvido','Para esterilizar','Para aumentar a densidade','Para dissolver melhor o NaOH'],
+        correct:0, expl:'CO₂ dissolvido reage com NaOH: CO₂ + 2NaOH → Na₂CO₃ + H₂O, consumindo base e formando carbonato, o que altera a concentração e curva de titulação.',
+        hints:{rena:'NaOH + CO₂ → Na₂CO₃! Se a água tem CO₂, parte do NaOH vira carbonato e a concentração real de OH⁻ cai. Basta ferver 5 minutos e deixar esfriar em frasco fechado. A apostila manda usar água milli-Q ou fervida — sem escolha!', rafa:'CO₂ + H₂O ⇌ H₂CO₃ ⇌ H⁺ + HCO₃⁻. O NaOH reage com esse H⁺ formando Na₂CO₃, que tem comportamento diferente de NaOH puro na titulação (dois pontos de equivalência). Uma impureza de 1% de Na₂CO₃ já pode causar erro de ~2% nos resultados!'} },
+      { q:'Na titulação do H₃PO₄, qual indicador é usado para detectar o PRIMEIRO ponto de viragem?',
+        opts:['Alaranjado de metila (vermelho → amarelo)','Fenolftaleína','Timolftaleína','Azul de metileno'],
+        correct:0, expl:'O primeiro ponto (H₃PO₄→NaH₂PO₄) ocorre em ~pH 4,4. O alaranjado de metila vira de vermelho/laranja para amarelo nessa região. O segundo ponto usa timolftaleína.',
+        hints:{rena:'H₃PO₄ tem DOIS pontos de viragem visíveis: 1º com alaranjado de metila (vermelho→amarelo, ~pH 4,4) e 2º com timolftaleína (amarelo→azul, ~pH 9–10). Adiciona os indicadores um de cada vez — primeiro o alaranjado, depois que virar, adiciona a timolftaleína e continua!', rafa:'H₃PO₄ é triprôtico: pKa₁=2,15, pKa₂=7,20, pKa₃=12,35. 1ª viragem: H₃PO₄ → H₂PO₄⁻ (alaranjado de metila, pH~4). 2ª viragem: H₂PO₄⁻ → HPO₄²⁻ (timolftaleína, pH~9,5). 3ª viragem impossível de detectar (pH>12). O volume do 2º ponto = 2 × volume do 1º!'} }
+    ]
+  },
+  {
+    id:5, icon:'🍋', name:'Prática 6 – Acidez em Produtos Comerciais',
+    intro:'Determinação da acidez em vinagre (ácido acético), leite (ácido lático), suco de limão (ácido cítrico) e limpador (amônia).',
+    miniType:'matching',
+    miniData:{ pairs:[
+      {product:'Vinagre',acid:'Ácido acético (CH₃COOH)'},
+      {product:'Leite',acid:'Ácido lático (C₃H₆O₃)'},
+      {product:'Suco de limão',acid:'Ácido cítrico (C₆H₈O₇)'},
+      {product:'Limpador doméstico',acid:'NH₃ (amônia)'}
+    ]},
+    qs:[
+      { q:'A acidez do vinagre comercial é expressa como porcentagem de qual ácido?',
+        opts:['Ácido acético (CH₃COOH)','Ácido cítrico','Ácido lático','Ácido fosfórico'],
+        correct:0, expl:'O vinagre é produzido pela fermentação acética do etanol. É comercializado com 3–6% (m/v) de ácido acético. A determinação usa NaOH e fenolftaleína.',
+        hints:{rena:'Dilui 10 mL de vinagre pra 100 mL (diluição 1:10) e pega 25 mL dessa solução pra titular. Não tenta titular o vinagre puro — precisaria de volume gigante de NaOH! A diluição deixa a titulação mais precisa e o volume gasto mais fácil de medir.', rafa:'CH₃COOH + NaOH → CH₃COONa + H₂O. Pra calcular o %: %HAc = (V_NaOH × C_NaOH × M_HAc × fator_diluição) / V_amostra × 100. Com M_HAc = 60,05 g/mol. Vinagre de 4–5% é o mais comum no Brasil.'} },
+      { q:'A acidez do leite deve-se principalmente a qual ácido?',
+        opts:['Ácido lático (fermentação da lactose)','Ácido butírico','Ácido cítrico','Ácido fosfórico'],
+        correct:0, expl:'O ácido lático é produzido pela ação de micro-organismos sobre a lactose. A acidez Dornic (°D) é uma medida indireta: 1°D = 0,1 mL de NaOH 0,1N por 10 mL de leite.',
+        hints:{rena:'Leite fresco deve ter 14–18°D. Acima de 18°D = leite ácido. O leite pasteurizado pode ter até 20°D. Pra calcular: °D = (V_NaOH_gasto × C_NaOH × 10) / V_amostra. Lembre: usa fenolftaleína como indicador!', rafa:'A "soda Dornic" é uma solução de NaOH 1/9 mol/L (≈ 0,111 mol/L). 1°D corresponde a 1 mg de ácido lático por 10 mL de leite. Interessante que a fórmula assume TODA a acidez como lática — simplificação válida pra controle de qualidade.'} },
+      { q:'Qual indicador é usado para titular o suco de limão com NaOH?',
+        opts:['Azul de bromotimol (→ azul)','Fenolftaleína','Alaranjado de metila','Vermelho de metila'],
+        correct:0, expl:'Azul de bromotimol (pH 6,0–7,6). O suco de limão é muito ácido (pH ~2), então vira de amarelo para azul com NaOH. A fenolftaleína seria ineficiente pela cor do suco.',
+        hints:{rena:'O suco de limão é amarelinho — se usar fenolftaleína (vira rosa), você não vai enxergar a mudança de cor por causa do amarelo! Por isso usa azul de bromotimol, que no ácido fica amarelo e no básico fica azul — mais contrastante.', rafa:'Seleção de indicador: precisa virar na faixa do ponto de equivalência. Ácido cítrico/NaOH → ponto em pH ~8. Azul de bromotimol (pT=7,0) não é ideal mas é aceitável com a cor. Fenolftaleína (pT=9,1) seria melhor em pH, mas a cor do suco atrapalha — compromisso prático.'} },
+      { q:'1 grau Dornic (1°D) equivale a quanto de NaOH 0,1N para 10 mL de leite?',
+        opts:['0,1 mL de NaOH 0,1N','1,0 mL de NaOH 0,1N','0,01 mL de NaOH 0,1N','0,5 mL de NaOH 0,1N'],
+        correct:0, expl:'1°D = 1 mg de ácido lático = 0,1 mL de NaOH 0,1N por 10 mL de leite. Leite fresco: 15–18°D. Acima de 18°D o leite é considerado ácido.',
+        hints:{rena:'Pra converter seu resultado em °D: °D = (V_gasto × C_NaOH × 10000) / (V_amostra × 0,1). Ou mais simples: se usou soda Dornic (0,111 mol/L), cada 0,1 mL por 10 mL de leite = 1°D. Conta quantos 0,1 mL você gastou!', rafa:'Por que °D e não simplesmente % ácido lático? É uma unidade histórica da indústria leiteira — mais prática pra controle de qualidade rotineiro. Conversão: 1°D = 0,009% de ácido lático (m/v). Leite com 20°D = 0,18% de ácido lático.'} }
+    ]
+  },
+  {
+    id:6, icon:'📊', name:'Prática 7 – Curvas de Titulação',
+    intro:'Titulação potenciométrica de NH₄OH com HCl e H₃PO₄ com NaOH. Determinação de H₃PO₄ em refrigerante de cola.',
+    miniType:'curve',
+    miniData:{},
+    qs:[
+      { q:'Por que o refrigerante de cola deve ser aquecido antes da titulação potenciométrica?',
+        opts:['Para eliminar CO₂ dissolvido','Para concentrar o H₃PO₄','Para precipitar impurezas','Para aumentar o pH'],
+        correct:0, expl:'O CO₂ dissolve-se formando H₂CO₃ (pKa₁=6,35), que interferiria na curva de titulação. O aquecimento suave por 20 min remove o CO₂ antes da análise.',
+        hints:{rena:'Aquece sem ferver! Fervura pode concentrar a amostra e criar espuma, dificultando a leitura do pHmetro. O objetivo é só eliminar o CO₂ dissolvido (~20 min suave com vidro de relógio tampando). Depois deixa esfriar antes de titular.', rafa:'CO₂ (pKa₁=6,35) interfere porque é titulado junto com H₃PO₄ — cria pontos de inflexão espúrios na curva. Limite da legislação brasileira: 0,06 g H₃PO₄/100 mL de refrigerante degaseificado. Compare seu resultado com esse limite!'} },
+      { q:'Quantos pontos de inflexão (equivalência) visíveis existem na curva de titulação do H₃PO₄ com NaOH?',
+        opts:['2 (1ª e 2ª ionização)','1 (apenas a 1ª)','3 (todas as ionizações)','4'],
+        correct:0, expl:'H₃PO₄ tem 3 pKas (2,15 / 7,20 / 12,35), mas apenas os dois primeiros são visíveis na curva. O terceiro requer pH >12, tornando a viragem imperceptível.',
+        hints:{rena:'Dois picos na curva da 1ª derivada = dois pontos de equivalência! Marca onde o pH muda mais bruscamente — esses são os PEs. Na prática: adiciona de 2 mL em 2 mL longe dos PEs, e de 0,2–0,5 mL perto deles. Coleta pelo menos 5 pontos depois de cada PE.', rafa:'pKa₃ = 12,35 significa que pra formar PO₄³⁻ precisaria de pH > 12. Mas NaOH em pH 12 já está em concentração tão alta que a curva fica muito íngreme — o PE se perde no "galope" da curva. Por isso descartamos a 3ª ionização na prática.'} },
+      { q:'Como se determina com precisão o volume de equivalência em uma curva de titulação potenciométrica?',
+        opts:['Pela 1ª derivada (máximo de ΔpH/ΔV)','Pela cor do indicador','Pela média de dois volumes','Pela inspeção visual do gráfico'],
+        correct:0, expl:'A 1ª derivada (ΔpH/ΔV vs V) apresenta um máximo exatamente no ponto de inflexão = ponto de equivalência. Mais preciso que usar indicadores visuais.',
+        hints:{rena:'No gráfico: coloca pH no eixo Y e volume no eixo X. Onde a curva muda de subida íngreme pra horizontal = ponto de equivalência. A 1ª derivada (ΔpH/ΔV) vai ter um pico nesse ponto — bem mais fácil de identificar do que tentar achar o "S" da curva a olho nu!', rafa:'A derivada é calculada: ΔpH/ΔV = (pH_n+1 − pH_n) / (V_n+1 − V_n). Plota esse valor contra V_médio = (V_n + V_n+1)/2. O máximo desse gráfico é o V_equivalência. Dá pra fazer no Excel ou calculando ponto a ponto — mais preciso que qualquer indicador visual!'} },
+      { q:'Qual indicador é adequado para a titulação de NH₄OH com HCl (base fraca × ácido forte)?',
+        opts:['Alaranjado de metila (pH 3,1–4,4)','Fenolftaleína','Timolftaleína','Azul de bromotimol'],
+        correct:0, expl:'Na titulação de NH₄OH com HCl, o sal formado (NH₄Cl) tem pH ácido (~5). O alaranjado de metila (pT~4) funciona bem. Fenolftaleína (pT~9) seria inadequada.',
+        hints:{rena:'Na titulação de base fraca com ácido forte, o ponto de equivalência cai em pH < 7 (pH ácido pelo hidrólise do NH₄⁺). Então precisa de um indicador que mude de cor em pH ácido: alaranjado de metila (muda em pH 3,1–4,4) ou vermelho de metila (4,4–6,2).', rafa:'pH no PE = 7 + ½(pKa_base) = 7 + ½(log(Kb/Kw)). Pra NH₃: pKa(NH₄⁺) = 14 − pKb = 14 − 4,74 = 9,26. pH_PE ≈ ½ × 9,26 = 4,63. Então o indicador deve mudar cor em pH ~4,6 — alaranjado de metila (muda em 3,1–4,4) é o mais próximo!'} }
+    ]
+  },
+  {
+    id:7, icon:'⚪', name:'Prática 8 – Volumetria de Precipitação',
+    intro:'Determinação de haletos pelos métodos de Mohr (K₂CrO₄), Volhard (Fe³⁺/SCN⁻) e Fajans (indicador de adsorção).',
+    miniType:'method_match',
+    miniData:{ methods:[
+      {name:'Método de Mohr',indicator:'K₂CrO₄ (cromato de potássio)',reaction:'AgCl ↓ branco → Ag₂CrO₄ ↓ tijolo'},
+      {name:'Método de Volhard',indicator:'Sulfato férrico amoniacal (Fe³⁺)',reaction:'AgSCN ↓ → Fe(SCN)₃ vermelho'},
+      {name:'Método de Fajans',indicator:'Diclorofluoresceína (adsorção)',reaction:'AgCl↓ adsorve indicador → rosa'}
+    ]},
+    qs:[
+      { q:'No Método de Mohr, qual é o indicador e qual reação indica o ponto final?',
+        opts:['K₂CrO₄: Ag₂CrO₄ precipita (cor tijolo)','Fe³⁺: FeSCN²⁺ vermelho','Diclorofluoresceína: adsorção rosa','Amido: complexo azul com I₂'],
+        correct:0, expl:'No excesso de Ag⁺ (após todo Cl⁻ precipitar), o K₂CrO₄ reage: 2Ag⁺ + CrO₄²⁻ → Ag₂CrO₄↓ (cor tijolo/vermelho-tijolo). Kps(Ag₂CrO₄) > Kps(AgCl).',
+        hints:{rena:'A lógica do Mohr: o AgCl precipita PRIMEIRO (Ksp menor, precipita com menos Ag⁺). Só quando QUASE TODO o Cl⁻ precipitou, aí o Ag⁺ começa a reagir com o cromato e forma aquela cor tijolo linda. Por isso funciona como indicador de ponto final!', rafa:'Ksp(AgCl) = 1,8×10⁻¹⁰; Ksp(Ag₂CrO₄) = 1,2×10⁻¹². Isso significa que Ag₂CrO₄ precipita em [Ag⁺] menor que AgCl. Mas usamos K₂CrO₄ em concentração (5%) que garante precipitação do Ag₂CrO₄ só próximo ao ponto equivalente. Equilíbrio fino!'} },
+      { q:'No Método de Volhard, qual é o indicador?',
+        opts:['Sulfato férrico amoniacal (Fe³⁺)','Cromato de potássio','Amido','Fluoresceína'],
+        correct:0, expl:'Fe³⁺ é o indicador. No ponto final, o SCN⁻ em excesso reage: Fe³⁺ + SCN⁻ → FeSCN²⁺ (cor vermelha intensa). Este método é usado em meio ácido (HNO₃).',
+        hints:{rena:'No Volhard titra-se Ag⁺ com KSCN. O Fe³⁺ (sulfato férrico amoniacal) fica esperando. Enquanto tiver Ag⁺, o SCN⁻ só reage com ele (AgSCN↓ branco). Quando acabar o Ag⁺, o próximo SCN⁻ reage com Fe³⁺ e fica vermelho — esse é o ponto final!', rafa:'Por que HNO₃ no Volhard? Porque Fe(OH)₃ precipitaria em pH neutro, mascarando a cor do indicador. O meio ácido mantém Fe³⁺ solúvel e ativo como indicador. Atenção: no método de retorno (pra haletos), adiciona nitrobenzeno pra cobrir o precipitado de AgX e evitar reação reversa!'} },
+      { q:'Por que se faz uma "correção de branco" no Método de Mohr?',
+        opts:['A cor amarelada do K₂CrO₄ interfere na viragem','O pH precisa ser ajustado','O AgNO₃ tem impurezas','O NaCl é volátil'],
+        correct:0, expl:'A cor amarelada própria do K₂CrO₄ faz a viragem parecer diferente da cor real do Ag₂CrO₄. A correção (com CaCO₃ e mesma quantidade de indicador) quantifica esse erro.',
+        hints:{rena:'A correção de branco é feita assim: pega 0,5 g de CaCO₃ + 1 mL de K₂CrO₄ 5% + o mesmo volume de água da titulação. Titra com AgNO₃ até a cor ficar IGUAL à cor da solução principal no ponto final. Esse volume é a correção do branco!', rafa:'O branco compensa dois efeitos: (1) a cor amarela do cromato que mascara parte da cor tijolo do Ag₂CrO₄ e (2) o pequeno excesso de Ag⁺ necessário pra precipitar o Ag₂CrO₄ visualmente. A correção é geralmente < 0,1 mL — mas mesmo assim importa!'} },
+      { q:'O Método de Fajans baseia-se em qual fenômeno físico-químico?',
+        opts:['Adsorção do indicador na superfície do precipitado coloidal','Formação de complexo colorido','Variação de pH','Co-precipitação'],
+        correct:0, expl:'Antes do PE, AgCl↓ adsorve Cl⁻ (negativo). Após o PE, Ag⁺ em excesso → AgCl↓ adsorve Ag⁺ (positivo) → atrai a diclorofluoresceína aniônica → cor rosa na superfície.',
+        hints:{rena:'O Fajans é visual e elegante! Antes do PE: suspensão branca de AgCl. No PE: a cor rosa aparece SOBRE o precipitado (não na solução!). A dextrina serve pra manter o precipitado em suspensão coloidal — sem ela, o AgCl coagula e a viragem é menos nítida.', rafa:'A diclorofluoresceína tem pKa~4 — deve estar ionizada (aniônica) pra ser adsorvida. Por isso o pH deve estar entre 4–10. Se muito ácido, o indicador fica protonado e não é adsorvido. O CaCO₃ neutraliza a acidez excessiva sem interferir na análise!'} }
+    ]
+  },
+  {
+    id:8, icon:'🟣', name:'Prática 9 – Permanganometria',
+    intro:'Determinação de Fe e H₂O₂ usando KMnO₄. O permanganato é auto-indicador: MnO₄⁻ (violeta) → Mn²⁺ (incolor).',
+    miniType:'redox',
+    miniData:{},
+    qs:[
+      { q:'Por que o KMnO₄ é chamado de "auto-indicador" nas titulações permanganométricas?',
+        opts:['MnO₄⁻ violeta → Mn²⁺ incolor — o excesso deixa a solução rosa','Precipita no ponto final','Muda a cor do indicador externo','Reage com o amido'],
+        correct:0, expl:'Em meio ácido: MnO₄⁻ + 5e⁻ + 8H⁺ → Mn²⁺ + 4H₂O. O íon MnO₄⁻ é violeta intenso; Mn²⁺ é praticamente incolor. O ponto final é a primeira gota que torna a solução rosa claro persistente por 30 seg.',
+        hints:{rena:'O permanganato é auto-indicador por causa da sua cor violeta intensa. Cada gota de KMnO₄ que você adiciona: se descolore rápido, tem muito analito ainda. Se demorar pra descolorir, está chegando perto. E quando o rosa ficar por 30 segundos — PAROU! É o ponto final!', rafa:'MnO₄⁻ (roxo) ganha 5e⁻ → Mn²⁺ (praticamente incolor, levíssimo amarelo). O contraste de cor é tão extremo que uma gota além do PE já é visível como rosa claro. Nenhum indicador externo supera a praticidade do permanganato como auto-indicador!'} },
+      { q:'Por que a padronização do KMnO₄ com oxalato de sódio requer aquecimento a ~60-70°C?',
+        opts:['A reação é muito lenta a frio','Para dissolver o oxalato','Para evitar precipitação','Para calibrar o termômetro'],
+        correct:0, expl:'A reação MnO₄⁻/C₂O₄²⁻ tem cinética lenta à temperatura ambiente. O aquecimento a 60-70°C acelera a reação. Acima de 90°C o oxalato pode se decompor com perda de CO₂.',
+        hints:{rena:'A reação começa LENTA — as primeiras gotas de KMnO₄ demoram a descolorir. Mas com o tempo vai acelerando (a reação é autocatalítica — o Mn²⁺ formado catalisa a própria reação). Por isso aquece a ~60°C: acelera sem correr o risco de decompor o oxalato acima de 90°C!', rafa:'A autocatálise: 2MnO₄⁻ + 5C₂O₄²⁻ + 16H⁺ → 2Mn²⁺ + 10CO₂ + 8H₂O. O Mn²⁺ produzido catalisa a reação subsequente. No início é lento, mas depois de formar algum Mn²⁺ acelera dramaticamente. Aquecimento + autocatálise = padronização eficiente!'} },
+      { q:'Na reação KMnO₄/H₂O₂ em meio ácido, qual é a razão molar MnO₄⁻:H₂O₂?',
+        opts:['2:5 (2 mol KMnO₄ para 5 mol H₂O₂)','1:1','5:2','3:1'],
+        correct:0, expl:'2MnO₄⁻ + 5H₂O₂ + 6H⁺ → 2Mn²⁺ + 5O₂ + 8H₂O. Mn vai de +7 a +2 (ganha 5e⁻ por Mn). H₂O₂ vai de -1 a 0 (perde 1e⁻ por H₂O₂). Balanceado: 2×5 = 5×2.',
+        hints:{rena:'Pra calcular a concentração de H₂O₂: n(KMnO₄) × (5/2) = n(H₂O₂). Depois converte pra g/L e compara com o rótulo da água oxigenada comercial (normalmente 10 volumes = ~3%). Se a concentração calculada bater com o rótulo, suas técnicas estão corretas!', rafa:'Estado de oxidação do H₂O₂: cada O tem estado −1 (meio-termo entre O₀ e O²⁻). Vai de −1 pra 0 (O₂), ou seja, PERDE elétrons — é OXIDADO (H₂O₂ age como redutor aqui). KMnO₄ ganha elétrons — é REDUZIDO. Confuso mas importante: H₂O₂ pode ser oxidante OU redutor dependendo da reação!'} },
+      { q:'Como deve ser o ponto final de uma titulação permanganométrica?',
+        opts:['Rosa claro fraco persistente por ~30 segundos','Violeta intenso permanente','Incolor','Amarelo claro'],
+        correct:0, expl:'Uma única gota de KMnO₄ a mais do que o necessário deixa a solução rosa claro fraco (por Mn²⁺ ainda em excesso ínfimo de MnO₄⁻). Esta coloração deve persistir por ~30 segundos.',
+        hints:{rena:'Dica de bancada: perto do ponto final, adiciona a bureta gota a gota e espera cada gota descolorir antes de adicionar a próxima. Quando a descoloração começar a demorar (>10 s), está quase lá. A próxima gota que ficar rosa por 30 s = ponto final. Anota e fecha a bureta!', rafa:'Por que 30 segundos e não 1 segundo? Porque o O₂ do ar pode lentamente oxidar traços de matéria orgânica que então reduzem o MnO₄⁻. Então um cor que some em poucos segundos pode ser falsa. 30 s é o critério padrão para garantir que o ponto é real!'} }
+    ]
+  },
+  {
+    id:9, icon:'🧫', name:'Prática 10 – Iodometria',
+    intro:'Determinação de Cu²⁺ e vitamina C usando Na₂S₂O₃. O I₂ formado é titulado com tiossulfato. Indicador: amido.',
+    miniType:'equation',
+    miniData:{ eq:'2S₂O₃²⁻ + I₂ → S₄O₆²⁻ + 2I⁻', label:'Reação de iodometria' },
+    qs:[
+      { q:'Qual é a reação do tiossulfato de sódio com o iodo na iodometria?',
+        opts:['2S₂O₃²⁻ + I₂ → S₄O₆²⁻ + 2I⁻','S₂O₃²⁻ + I₂ → SO₄²⁻ + 2I⁻','S₂O₃²⁻ + I₂ → S + SO₃²⁻','2S₂O₃²⁻ + 2I₂ → S₄O₆²⁻ + 4I⁻'],
+        correct:0, expl:'Reação clássica: 2S₂O₃²⁻ + I₂ → S₄O₆²⁻ + 2I⁻. O tiossulfato (S de +2) é oxidado a tetrationato (S médio de +2,5). O I₂ (0) é reduzido a I⁻ (-1).',
+        hints:{rena:'Pra memorizar a proporção: 2 tiossulfatos pra 1 iodo. É como dançar em par — dois S₂O₃²⁻ carregam 1 I₂! Guarda isso: 2:1. Na hora de calcular a concentração do tiossulfato ou do analito, essa proporção é o ponto de partida de tudo.', rafa:'O tetrationato (S₄O₆²⁻) é o produto oxidado do tiossulfato. Estado de oxidação médio do S: em S₂O₃²⁻ é +2, em S₄O₆²⁻ é +2,5. Cada S₂O₃²⁻ perde 1e⁻ total. O I₂ ganha 2e⁻ (um por I). Então: 2 mol S₂O₃²⁻ para 1 mol I₂. Confere!'} },
+      { q:'Qual é o indicador clássico nas titulações iodométricas e qual cor sinaliza o ponto final?',
+        opts:['Amido: azul → incolor ao final','Cromato: amarelo → tijolo','Fenolftaleína: rosa → incolor','Ferroína: vermelho → azul'],
+        correct:0, expl:'O amido forma um complexo azul-escuro de inclusão com I₂/I₃⁻. No ponto final, todo I₂ é consumido pelo tiossulfato → complexo amido-I₂ se desfaz → solução fica incolor.',
+        hints:{rena:'QUANDO adicionar o amido: quando a solução estiver levemente amarelo-palha (pouco I₂ restante). Se colocar cedo (muito I₂), o complexo amido-I₂ fica tão estável que é difícil desfazer — a viragem fica turva e imprecisa. Espera a cor laranja virar amarelo fraco!', rafa:'O amido (amilose) forma um canal helicoidal onde o I₃⁻ (triiodeto) se encaixa como convidado — isso é um complexo de inclusão de inclusão. A cor azul intensa aparece com concentrações mínimas de I₂. É um dos indicadores mais sensíveis da química analítica: detecta I₂ na faixa de µmol/L!'} },
+      { q:'Por que se adiciona excesso de KI na determinação de Cu²⁺?',
+        opts:['Forma I₃⁻ solúvel, evitando perda de I₂ por volatilização','Para acidificar o meio','Para indicar o ponto final','Para precipitar Cu²⁺'],
+        correct:0, expl:'I₂ é pouco solúvel em água, mas muito solúvel quando há I⁻: I₂ + I⁻ → I₃⁻ (triiodeto). Isso evita perda de I₂ por volatilização, garantindo a estequiometria da reação.',
+        hints:{rena:'KI em EXCESSO é palavra-chave! Sem ele, o I₂ formado (na reação com Cu²⁺) volatilizaria — e você perderia analito antes de titular. Com KI em excesso, o I₂ fica como I₃⁻ (solúvel, não volátil) até o tiossulfato chegar pra titular. Tampa o erlenmeyer!', rafa:'Kf(I₃⁻) = [I₃⁻]/([I₂][I⁻]) ≈ 700. Isso significa que em presença de I⁻, mais de 99,9% do I₂ está como I₃⁻. O I₃⁻ não volatiliza e reage normalmente com o tiossulfato (o amido também forma complexo azul com I₃⁻). KI extra também acidifica levemente — cuidado com o pH!'} },
+      { q:'Qual a cor do precipitado de CuI formado na reação Cu²⁺ + I⁻?',
+        opts:['Branco (levemente amarelado)','Azul','Preto','Verde'],
+        correct:0, expl:'2Cu²⁺ + 4I⁻ → 2CuI↓ + I₂. O CuI (iodeto cuproso, Cu⁺) é branco ou levemente amarelado. O I₂ liberado é titulado com Na₂S₂O₃. A cor branca do CuI pode dificultar a viragem do amido.',
+        hints:{rena:'O truque do CuI: ele é branco, mas quando há amido + I₂ a solução fica azul-escura MESMO com o precipitado branco por baixo. Perto do ponto final, a solução vai de azul para cinza-branco (por causa do CuI). O ponto final correto é quando a cor azul desaparece completamente!', rafa:'Cu²⁺ é agente oxidante aqui (vai a Cu⁺). O I⁻ é redutor (vai a I₂ e a I⁻ dentro do CuI). A reação libera exatamente 1 mol de I₂ para cada 2 mol de Cu²⁺ — que é depois titulado com 2 mol de S₂O₃²⁻. Então: n(Cu) = n(I₂) = ½n(S₂O₃²⁻). Isso é a base do cálculo!'} }
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════════════════
+//  HINT SYSTEM
+// ═══════════════════════════════════════════════════════
+function askHint(who){
+  if(!session) return;
+  var pid=session.pid, qIdx=session.qIdx;
+  var q=PRACTICES[pid].qs[qIdx];
+  var hint=q&&q.hints?q.hints:null;
+  if(!hint) return;
+  if(who==='rena'&&session.hintRena){toast('A Renatinha já te ajudou nessa prática!','error');return;}
+  if(who==='rafa'&&session.hintRafa){toast('A Rafaela já te ajudou nessa prática!','error');return;}
+  if(who==='rena') session.hintRena=true; else session.hintRafa=true;
+  var btn=document.getElementById(who==='rena'?'hintRenaBtn':'hintRafaBtn');
+  if(btn){btn.disabled=true;btn.classList.add('used');}
+  var bubble=document.getElementById('hintBubble');
+  if(who==='rena'){
+    bubble.className='hint-bubble rena-bubble';
+    document.getElementById('hintFace').textContent='👩‍🔬';
+    document.getElementById('hintName').textContent='Renatinha';
+    document.getElementById('hintName').className='hint-who-name rena-name';
+    document.getElementById('hintRole').textContent='Técnica de Laboratório';
+    document.getElementById('hintText').textContent='"'+hint.rena+'"';
+  } else {
+    bubble.className='hint-bubble rafa-bubble';
+    document.getElementById('hintFace').textContent='👩‍🎓';
+    document.getElementById('hintName').textContent='Rafaela';
+    document.getElementById('hintName').className='hint-who-name rafa-name';
+    document.getElementById('hintRole').textContent='Monitora PAE';
+    document.getElementById('hintText').textContent='"'+hint.rafa+'"';
+  }
+  document.getElementById('hintModal').classList.add('open');
+}
+function closeHint(){document.getElementById('hintModal').classList.remove('open');}
+document.addEventListener('DOMContentLoaded',function(){
+  document.getElementById('hintModal').onclick=function(e){if(e.target===document.getElementById('hintModal'))closeHint();};
+});
+
+// ═══════════════════════════════════════════════════════
+//  CORE STATE & STORAGE
+// ═══════════════════════════════════════════════════════
+var ADMIN_NAME='Rafaela';
+var ADMIN_HASH='cGFuZGExMjM='; // btoa da senha — não é texto puro
+var user=null, stats=null, session=null;
+var isFreePlay=false;
+var currentMiniCleanup=null; // função de limpeza do minijogo ativo
+
+function newStats(){return {score:0,completed:[],reagent:100,qCorrect:new Array(10).fill(0),miniDone:new Array(10).fill(false),answeredQs:{},password:''};}
+function getDB(){return JSON.parse(localStorage.getItem('laqIQSC26')||'{}');}
+function setDB(db){localStorage.setItem('laqIQSC26',JSON.stringify(db));}
+function saveStats(){if(!user||isFreePlay)return;var db=getDB();db[user]=stats;setDB(db);}
+function save(){saveStats();}
+function loadStats(u){
+  try{
+    var db=getDB();
+    if(db[u]){
+      var s=db[u];
+      if(typeof s!=='object'||s===null)throw new Error('invalid');
+      if(!Array.isArray(s.qCorrect))s.qCorrect=new Array(10).fill(0);
+      if(!Array.isArray(s.miniDone))s.miniDone=new Array(10).fill(false);
+      if(!s.answeredQs||typeof s.answeredQs!=='object')s.answeredQs={};
+      if(!Array.isArray(s.completed))s.completed=[];
+      if(typeof s.reagent!=='number')s.reagent=100;
+      if(typeof s.score!=='number')s.score=0;
+      return s;
+    }
+  }catch(e){toast('Dados corrompidos — perfil reiniciado.','error');}
+  return newStats();
+}
+function load(u){return loadStats(u);}
+function qKey(pid,qIdx){return pid+'_'+qIdx;}
+function isAdmin(){return user===ADMIN_NAME;}
+
+function toast(msg,type){
+  type=type||'success';
+  var t=document.createElement('div');t.className='toast '+type;t.textContent=msg;
+  document.body.appendChild(t);setTimeout(function(){t.remove();},3500);
+}
+function pts(p){
+  if(isFreePlay){updateHUD();toast('+'+p+' pts (modo livre)');return;}
+  stats.score+=p;saveStats();updateHUD();toast('✨ +'+p+' pontos!');
+}
+function loseReagent(ml){
+  if(isFreePlay){toast('-'+ml+' mL (modo livre)','error');return;}
+  stats.reagent=Math.max(0,stats.reagent-ml);
+  saveStats();updateHUD();
+  toast('🧪 -'+ml+' mL de reagente!','error');
+  if(stats.reagent<=0){
+    // Reset ALL progress — reagents gone means start over
+    stats.reagent=100;
+    stats.completed=[];
+    stats.miniDone=new Array(10).fill(false);
+    stats.answeredQs={};
+    stats.qCorrect=new Array(10).fill(0);
+    saveStats();
+    session=null;
+    updateHUD();
+    renderSidebar();
+    // Show dramatic warning then redirect to welcome
+    var mc=document.getElementById('mainContent');
+    mc.innerHTML='<div style="text-align:center;padding:3rem 2rem;max-width:520px;margin:0 auto">'
+      +'<div style="font-size:4rem;margin-bottom:1rem">⚠️</div>'
+      +'<div style="font-size:1.5rem;font-weight:800;color:var(--red);margin-bottom:0.75rem">Reagentes esgotados!</div>'
+      +'<div style="font-size:0.95rem;color:var(--text2);line-height:1.7;margin-bottom:1.5rem">'
+        +'Você perdeu todos os 100 mL de reagente em erros acumulados. No laboratório real, isso significaria ter que recomeçar a análise do zero.'
+        +'<br><br>Todo o seu progresso foi reiniciado. As práticas precisam ser refeitas, mas seus pontos acumulados ficam!'
+      +'</div>'
+      +'<div style="background:rgba(200,50,50,0.1);border:1px solid rgba(200,50,50,0.4);border-radius:12px;padding:1rem;font-size:0.85rem;color:var(--text2);margin-bottom:1.5rem">'
+        +'💡 Dica: cada resposta errada nas questões custa 5 mL e cada erro nos mini-jogos custa entre 5 e 20 mL. Atenção total no laboratório!'
+      +'</div>'
+      +'<button class="btn-primary" style="width:100%;padding:14px" onclick="showWelcome()">🔬 Recomeçar do início</button>'
+      +'</div>';
+  }
+}
+function updateHUD(){
+  if(!stats)return;
+  document.getElementById('topScore').textContent=stats.score;
+  document.getElementById('topDone').textContent=stats.completed.length;
+  document.getElementById('topVol').textContent=stats.reagent;
+  document.getElementById('topVolBar').style.width=stats.reagent+'%';
+  var pct=Math.round(stats.completed.length/10*100);
+  document.getElementById('progFill').style.width=pct+'%';
+  document.getElementById('progPct').textContent=pct+'%';
+}
+
+// ═══════════════════════════════════════════════════════
+//  SIDEBAR
+// ═══════════════════════════════════════════════════════
+function renderSidebar(){
+  var list=document.getElementById('practiceList');list.innerHTML='';
+  PRACTICES.forEach(function(p,i){
+    var unlocked=isFreePlay?true:(i===0||stats.completed.includes(i-1));
+    var done=isFreePlay?false:stats.completed.includes(i);
+    var active=session&&session.pid===i;
+    var tile=document.createElement('div');
+    tile.className='practice-tile '+(unlocked?'':'locked ')+( done?'done ':'')+( active?'active':'');
+    tile.innerHTML='<span class="pt-icon">'+p.icon+'</span>'
+      +'<div class="pt-info">'
+        +'<div class="pt-name">'+p.name+'</div>'
+        +'<div class="pt-status">'+(done?'✅ Concluída':(unlocked?'🔓 Disponível':'🔒 Bloqueada'))+'</div>'
+      +'</div>'
+      +(done?'<span class="pt-done-check">✅</span>':'');
+    if(unlocked&&!done)tile.onclick=function(){startPractice(i);};
+    if(done)tile.onclick=function(){showDoneInfo(i);};
+    list.appendChild(tile);
+  });
+  // Mobile: scroll active tile into view after a tick
+  setTimeout(function(){
+    if(window.innerWidth<=700&&session){
+      var tiles=document.querySelectorAll('.practice-tile.active');
+      if(tiles.length) tiles[0].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+    }
+  },50);
+}
+
+// ═══════════════════════════════════════════════════════
+//  WELCOME & NAVIGATION
+// ═══════════════════════════════════════════════════════
+function showWelcome(){
+  var next=PRACTICES.find(function(_,i){return !stats.completed.includes(i);});
+  var mc=document.getElementById('mainContent');
+  var cards=PRACTICES.map(function(p,i){
+    var done=stats.completed.includes(i);
+    var unlocked=isFreePlay||(i===0||stats.completed.includes(i-1));
+    var clickH=unlocked&&!done?'startPractice('+i+')':(done?'showDoneInfo('+i+')':'void 0');
+    return '<div class="welcome-card '+(unlocked?'':'locked')+'" onclick="'+clickH+'">'
+      +'<div class="wc-icon">'+p.icon+'</div>'
+      +'<div class="wc-title" style="'+(done?'color:var(--green)':'')+'">'+p.name+'</div>'
+      +'<div class="wc-desc">'+(done?'✅ Concluída':(unlocked?'Clique para iniciar':'🔒 Complete as anteriores'))+'</div>'
+      +'</div>';
+  }).join('');
+  mc.innerHTML='<div class="welcome-screen">'
+    +'<div class="welcome-hero">Bem-vindo(a) ao Lab, '+user.split(' ')[0]+'! 🧪</div>'
+    +'<div class="welcome-sub">Complete as 10 práticas da apostila SQM 7500034, acumule pontos respondendo questões e domine os desafios práticos.<br><br><strong>Próxima prática desbloqueada: '+(next?next.name:'Todas concluídas! 🎉')+'</strong></div>'
+    +'<div class="welcome-grid">'+cards+'</div>'
+    +'</div>';
+}
+
+function showDoneInfo(pid){
+  var p=PRACTICES[pid];
+  renderPracticeHeader(pid,0);
+  var html='<div class="mini-card" style="text-align:center">'
+    +'<div style="font-size:3rem;margin-bottom:1rem">'+p.icon+'✅</div>'
+    +'<div class="comp-title" style="color:var(--green)">Prática '+(pid+1)+' já concluída!</div>'
+    +'<div class="mini-desc" style="margin-top:0.5rem">'+p.intro+'</div>'
+    +'<button class="btn-secondary" style="margin-top:1rem" onclick="showWelcome()">← Voltar</button>'
+    +'</div>';
+  document.getElementById('mainContent').querySelector('.prac-header').insertAdjacentHTML('afterend',html);
+}
+
+// ═══════════════════════════════════════════════════════
+//  PRACTICE FLOW
+// ═══════════════════════════════════════════════════════
+function renderPracticeHeader(pid,qIdx){
+  var p=PRACTICES[pid];
+  var total=4;
+  var dots='';
+  for(var i=0;i<total;i++) dots+='<div class="sdot '+(i<qIdx?'done-dot':i===qIdx?'active-dot':'')+'"></div>';
+  var miniDot='<div class="sdot '+(stats.miniDone[pid]?'done-dot':qIdx>=total?'active-dot':'')+'"></div>';
+  document.getElementById('mainContent').innerHTML=
+    '<div class="practice-area">'
+    +'<div class="prac-header">'
+      +'<span class="prac-icon">'+p.icon+'</span>'
+      +'<div class="prac-title-block">'
+        +'<div class="prac-num">IQSC · USP · Prática '+(pid+1)+'/10</div>'
+        +'<div class="prac-name">'+p.name+'</div>'
+      +'</div>'
+    +'</div>'
+    +'<div class="prac-progress">'
+      +'<div class="step-dots">'+dots+miniDot+'</div>'
+      +'<span>'+(qIdx<total?'Questão '+(qIdx+1)+'/'+total:'Desafio Prático')+'</span>'
+    +'</div>'
+    +'<div id="stepContent" style="margin-top:1.25rem"></div>'
+    +'</div>';
+}
+
+function startPractice(pid){
+  if(stats.completed.includes(pid)){showDoneInfo(pid);return;}
+  if(currentMiniCleanup){currentMiniCleanup();currentMiniCleanup=null;}
+  cleanupMiniGlobals();
+  session={pid:pid,qIdx:0,miniDone:stats.miniDone[pid]||false,hintRena:false,hintRafa:false};
+  // Defer sidebar render so it doesn't interfere with ongoing click event
+  setTimeout(function(){renderSidebar();},0);
+  renderStep();
+}
+function renderStep(){
+  if(!session)return;
+  var pid=session.pid,qIdx=session.qIdx;
+  renderPracticeHeader(pid,qIdx);
+  if(qIdx<4) renderQuiz(pid,qIdx);
+  else if(!session.miniDone) renderMiniGame(pid);
+  else finishPractice(pid);
+}
+function nextStep(){if(!session)return;session.qIdx++;renderStep();}
+function cancelPractice(){
+  if(!session){doExitPractice();return;}
+  if(document.getElementById('exitConfirmBox'))return;
+  var box=document.createElement('div');
+  box.id='exitConfirmBox';
+  box.style.cssText='position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid rgba(220,80,80,0.5);border-radius:14px;padding:1rem 1.5rem;z-index:600;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,0.6);min-width:260px;backdrop-filter:blur(16px)';
+  box.innerHTML='<div style="font-size:0.88rem;color:var(--text2);margin-bottom:0.75rem">Sair desta prática?<br><small style="color:var(--text3)">As questões respondidas ficam salvas.</small></div>'
+    +'<div style="display:flex;gap:0.6rem;justify-content:center">'
+    +'<button onclick="doExitPractice()" style="background:linear-gradient(135deg,var(--red2),#7a1515);border:none;border-radius:8px;padding:9px 22px;color:white;font-weight:700;cursor:pointer;font-family:var(--sans);font-size:0.85rem">Confirmar saída</button>'
+    +'<button onclick="document.getElementById(\'exitConfirmBox\').remove()" style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:9px 16px;color:var(--text2);cursor:pointer;font-family:var(--sans);font-size:0.85rem">Cancelar</button>'
+    +'</div>';
+  document.body.appendChild(box);
+  setTimeout(function(){var e=document.getElementById('exitConfirmBox');if(e)e.remove();},6000);
+}
+function doExitPractice(){
+  var e=document.getElementById('exitConfirmBox');if(e)e.remove();
+  if(currentMiniCleanup){currentMiniCleanup();currentMiniCleanup=null;}
+  cleanupMiniGlobals();
+  session=null;renderSidebar();showWelcome();
+}
+
+// ═══════════════════════════════════════════════════════
+//  SHUFFLE
+// ═══════════════════════════════════════════════════════
+function shuffleQuestion(q){
+  var indices=q.opts.map(function(_,i){return i;});
+  for(var i=indices.length-1;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1));
+    var tmp=indices[i];indices[i]=indices[j];indices[j]=tmp;
+  }
+  return {opts:indices.map(function(i){return q.opts[i];}),correctIdx:indices.indexOf(q.correct)};
+}
+
+// ═══════════════════════════════════════════════════════
+//  QUIZ
+// ═══════════════════════════════════════════════════════
+function renderQuiz(pid,qIdx){
+  var p=PRACTICES[pid],q=p.qs[qIdx];
+  var letters=['A','B','C','D'];
+  var sc=document.getElementById('stepContent');
+  var renaUsed=session.hintRena,rafaUsed=session.hintRafa;
+  var hasHints=q.hints!=null;
+  var key=qKey(pid,qIdx);
+  var prior=stats.answeredQs[key];
+  var shuffled;
+  if(prior){
+    shuffled={opts:prior.order.map(function(i){return q.opts[i];}),correctIdx:prior.order.indexOf(q.correct)};
+  } else {
+    shuffled=shuffleQuestion(q);
+  }
+  var opts=shuffled.opts,correctIdx=shuffled.correctIdx;
+
+  var hintBar='<div class="hint-bar">'
+    +'<button class="hint-btn rena '+(renaUsed||!hasHints?'used':'')+'" id="hintRenaBtn" onclick="askHint(\'rena\')" '+(renaUsed||!hasHints?'disabled':'')+'>👩‍🔬 Dica da Renatinha'+(renaUsed?'<span class="hint-used-badge">usada</span>':'')+'</button>'
+    +'<button class="hint-btn rafa '+(rafaUsed||!hasHints?'used':'')+'" id="hintRafaBtn" onclick="askHint(\'rafa\')" '+(rafaUsed||!hasHints?'disabled':'')+'>👩‍🎓 Dica da Rafaela'+(rafaUsed?'<span class="hint-used-badge">usada</span>':'')+'</button>'
+    +'</div>';
+
+  var optsHtml=opts.map(function(o,i){
+    var cls='opt-btn'+(prior?(i===correctIdx?' correct':(prior.chosen===i?' wrong':'')):'');
+    return '<button class="'+cls+'" data-i="'+i+'" '+(prior?'disabled':'')+'>'+
+      '<span class="opt-letter">'+letters[i]+'</span>'+o+'</button>';
+  }).join('');
+
+  var fbHtml='';
+  if(prior){
+    var wasC=prior.wasCorrect;
+    fbHtml='<div class="eny-feedback">'
+      +'<div class="eny-avatar">👩‍🏫</div>'
+      +'<div class="eny-bubble '+(wasC?'eny-correct':'eny-wrong')+'">'
+        +'<div class="eny-name">Profa. Eny <span class="eny-tag '+(wasC?'correct-tag':'wrong-tag')+'">'+(wasC?'✅ Correto!':'❌ Incorreto — alternativa '+letters[correctIdx])+'</span></div>'
+        +'<div class="eny-text">'+q.expl+'</div>'
+      +'</div>'
+      +'</div>';
+  }
+
+  sc.innerHTML=hintBar
+    +'<div class="quiz-card">'
+    +'<div class="qc-label">📝 Questão '+(qIdx+1)+' de 4 · '+p.name+'</div>'
+    +'<div class="qc-text">'+q.q+'</div>'
+    +'<div class="options-grid" id="optsGrid">'+optsHtml+'</div>'
+    +'<div class="feedback-box '+(prior?'show':'')+(prior&&!prior.wasCorrect?' wrong-fb':'')+'" id="fb">'+fbHtml+'</div>'
+    +'<div class="action-row">'
+      +'<button class="btn-exit" onclick="cancelPractice()">🚪 Sair</button>'
+      +'<button class="btn-next" id="nextBtn" onclick="nextStep()" style="'+(prior?'display:inline-block':'display:none')+'">Próxima →</button>'
+    +'</div>'
+    +'</div>';
+
+  if(prior)return;
+
+  document.querySelectorAll('.opt-btn').forEach(function(btn){
+    btn.onclick=function(){
+      var i=parseInt(btn.dataset.i);
+      document.querySelectorAll('.opt-btn').forEach(function(b){b.disabled=true;});
+      var fb=document.getElementById('fb');fb.classList.add('show');
+      var wasCorrect=(i===correctIdx);
+      var origOrder=opts.map(function(opt){return q.opts.indexOf(opt);});
+      stats.answeredQs[key]={wasCorrect:wasCorrect,chosen:i,order:origOrder};
+      if(wasCorrect){
+        btn.classList.add('correct');
+        fb.innerHTML='<div class="eny-feedback"><div class="eny-avatar">👩‍🏫</div>'
+          +'<div class="eny-bubble eny-correct"><div class="eny-name">Profa. Eny <span class="eny-tag correct-tag">✅ Correto!</span></div>'
+          +'<div class="eny-text">'+q.expl+'</div></div></div>';
+        pts(20);stats.qCorrect[pid]=(stats.qCorrect[pid]||0)+1;saveStats();
+      } else {
+        btn.classList.add('wrong');
+        document.querySelectorAll('.opt-btn')[correctIdx].classList.add('correct');
+        fb.classList.add('wrong-fb');
+        fb.innerHTML='<div class="eny-feedback"><div class="eny-avatar">👩‍🏫</div>'
+          +'<div class="eny-bubble eny-wrong"><div class="eny-name">Profa. Eny <span class="eny-tag wrong-tag">❌ Incorreto — alternativa '+letters[correctIdx]+'</span></div>'
+          +'<div class="eny-text">'+q.expl+'</div></div></div>';
+        loseReagent(5);saveStats();
+      }
+      document.getElementById('nextBtn').style.display='inline-block';
+    };
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  MINI GAMES ROUTER
+// ═══════════════════════════════════════════════════════
+function cleanupMiniGlobals(){
+  delete window.checkColor;
+  delete window.selectProd;
+  delete window.selectAcid;
+  delete window.selectCurve;
+}
+function renderMiniGame(pid){
+  cleanupMiniGlobals();
+  if(currentMiniCleanup){currentMiniCleanup();currentMiniCleanup=null;}
+  var p=PRACTICES[pid];
+  var sc=document.getElementById('stepContent');
+  if(p.miniType==='bureta') renderBureta(pid,sc);
+  else if(p.miniType==='heating') renderHeating(pid,sc);
+  else if(p.miniType==='gravimetry') renderGravimetry(pid,sc);
+  else if(p.miniType==='titration') renderTitration(pid,sc);
+  else if(p.miniType==='calc') renderCalcMini(pid,sc);
+  else if(p.miniType==='color') renderColorPick(pid,sc);
+  else if(p.miniType==='matching') renderMatching(pid,sc);
+  else if(p.miniType==='method_match') renderMethodMatch(pid,sc);
+  else if(p.miniType==='redox') renderRedox(pid,sc);
+  else if(p.miniType==='equation') renderEquation(pid,sc);
+  else if(p.miniType==='curve') renderCurve(pid,sc);
+  else autoFinishMini(pid,sc);
+}
+function doneMini(pid){
+  if(currentMiniCleanup){currentMiniCleanup();currentMiniCleanup=null;}
+  cleanupMiniGlobals();
+  stats.miniDone[pid]=true;pts(30);saveStats();
+  if(session&&session.phaseId===pid){session.miniDone=true;}
+  if(session){session.miniDone=true;renderStep();}
+}
+function autoFinishMini(pid,sc){
+  sc.innerHTML='<div class="mini-card" style="text-align:center">'
+    +'<div class="mini-title">🎮 Desafio Prático</div>'
+    +'<div style="font-size:3rem;margin:1rem 0">'+PRACTICES[pid].icon+'</div>'
+    +'<div class="mini-h">Experimento realizado com sucesso!</div>'
+    +'<div class="mini-desc">+30 pontos pela execução correta</div></div>';
+  setTimeout(function(){doneMini(pid);},1800);
+}
+
+// ═══════════════════════════════════════════════════════
+//  MINI GAME: BURETA / MENISCO
+// ═══════════════════════════════════════════════════════
+function renderBureta(pid,sc){
+  // The liquid is fixed at 24.50 mL.
+  // The meniscus U shape: shoulders at y=volToY(24.50), bottom of U at y=volToY(24.50)+DEPTH
+  // The correct reading LINE must sit at the BOTTOM of the U (tangent to fundo do menisco).
+  // The line starts at the SHOULDER level (wrong position - at top of U) so student must drag DOWN.
+  var TARGET=24.50, TOLERANCE=0.15;
+  var TUBE_TOP=0, TUBE_BOT=400, MENISCUS_DEPTH=22; // deeper U for clarity
+  // Randomise start: line starts at shoulder level ±some random offset above (wrong position)
+  // to ensure student can't just confirm without moving
+  var startOffsetUp = Math.round((Math.random()*30+15)*10)/10; // 15-45px above correct
+  var answered=false;
+
+  sc.innerHTML='<div class="mini-card">'
+    +'<div class="mini-title">🎮 Desafio Prático · Leitura do Menisco em Bureta</div>'
+    +'<div class="mini-h">Onde deve estar a linha para ler o menisco corretamente?</div>'
+    +'<div class="mini-desc">Observe a imagem de referência e posicione a <strong>linha tracejada laranja</strong> no local correto de leitura. Arraste-a com o mouse ou use o controle deslizante.</div>'
+
+    // Reference image panel
+    +'<div style="display:flex;gap:2rem;align-items:flex-start;flex-wrap:wrap;margin-bottom:1.25rem">'
+
+    // LEFT: reference image
+    +'<div style="flex-shrink:0;background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:0.75rem;text-align:center">'
+    +'<div style="font-size:0.65rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:0.5rem">📷 Referência correta</div>'
+    +'<svg viewBox="0 0 120 160" width="110" height="148" xmlns="http://www.w3.org/2000/svg">'
+    // Tube
+    +'<rect x="35" y="10" width="50" height="130" rx="4" fill="rgba(180,230,250,0.3)" stroke="rgba(80,160,200,0.7)" stroke-width="2"/>'
+    // Liquid fill body
+    +'<rect x="36" y="10" width="48" height="75" fill="rgba(80,170,220,0.5)"/>'
+    // Meniscus U curve (concave)
+    +'<path d="M36,85 Q60,108 84,85 L84,84 L36,84 Z" fill="rgba(80,170,220,0.5)"/>'
+    +'<path d="M36,85 Q60,108 84,85" fill="none" stroke="rgba(40,120,180,0.9)" stroke-width="2.5"/>'
+    // CORRECT reading line — tangent to bottom of U
+    +'<line x1="10" y1="108" x2="110" y2="108" stroke="#e55" stroke-width="2.5" stroke-dasharray="7 4"/>'
+    +'<text x="6" y="106" font-size="7" fill="#e55" font-family="monospace">✓ AQUI</text>'
+    // WRONG line — at shoulders
+    +'<line x1="28" y1="85" x2="92" y2="85" stroke="#888" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.5"/>'
+    +'<text x="6" y="83" font-size="7" fill="#888" font-family="monospace" opacity="0.7">✗ errado</text>'
+    // Eye symbol
+    +'<ellipse cx="102" cy="108" rx="8" ry="5" fill="none" stroke="#e55" stroke-width="1.5"/>'
+    +'<circle cx="102" cy="108" r="2.5" fill="#e55"/>'
+    +'<text x="12" y="148" font-size="7" fill="var(--text3)" font-family="sans-serif">Leia no fundo do "U"</text>'
+    +'</svg>'
+    +'</div>'
+
+    // CENTRE: interactive bureta
+    +'<div style="display:flex;gap:10px;align-items:flex-start;flex-shrink:0">'
+    // Scale
+    +'<div style="display:flex;flex-direction:column;justify-content:space-between;height:420px;font-family:var(--mono);font-size:0.65rem;color:var(--text3);text-align:right;padding:4px 0;min-width:26px;user-select:none">'
+    +'<span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30</span><span>35</span><span>40</span><span>45</span><span>50</span></div>'
+    // SVG bureta
+    +'<div style="position:relative;width:80px;height:420px;user-select:none">'
+    +'<svg id="buretaSVG" viewBox="0 0 80 420" width="80" height="420" xmlns="http://www.w3.org/2000/svg" style="display:block;overflow:visible;touch-action:none">'
+    +'<defs>'
+    +'<clipPath id="tubeClip"><rect x="14" y="0" width="52" height="412" rx="4"/></clipPath>'
+    +'<linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="0">'
+    +'<stop offset="0%" stop-color="rgba(80,200,255,0.12)"/>'
+    +'<stop offset="45%" stop-color="rgba(80,200,255,0.04)"/>'
+    +'<stop offset="100%" stop-color="rgba(80,200,255,0.12)"/>'
+    +'</linearGradient>'
+    +'<linearGradient id="liqGrad" x1="0" y1="0" x2="1" y2="0">'
+    +'<stop offset="0%" stop-color="rgba(80,170,220,0.7)"/>'
+    +'<stop offset="50%" stop-color="rgba(100,190,235,0.8)"/>'
+    +'<stop offset="100%" stop-color="rgba(80,170,220,0.65)"/>'
+    +'</linearGradient>'
+    +'</defs>'
+    // Tube wall
+    +'<rect x="14" y="0" width="52" height="410" rx="4" fill="url(#glassGrad)" stroke="rgba(80,160,220,0.6)" stroke-width="2"/>'
+    // Liquid + meniscus clipped
+    +'<g clip-path="url(#tubeClip)">'
+    +'<rect id="liqRect" x="14" y="0" width="52" height="200" fill="url(#liqGrad)"/>'
+    // Meniscus U path (rendered on top of liquid)
+    +'<path id="meniscusPath" d="" fill="rgba(80,170,220,0.85)" stroke="rgba(50,140,200,1)" stroke-width="2"/>'
+    // Glass reflection
+    +'<rect x="17" y="0" width="6" height="410" fill="rgba(255,255,255,0.08)" rx="3"/>'
+    +'</g>'
+    // Graduation ticks
+    +'<g stroke="rgba(80,160,220,0.7)">'
+    +'<line x1="12" y1="0" x2="14" y2="0" stroke-width="1.5"/>'
+    +'<line x1="12" y1="40" x2="14" y2="40" stroke-width="1.5"/>'
+    +'<line x1="12" y1="80" x2="14" y2="80" stroke-width="1.5"/>'
+    +'<line x1="12" y1="120" x2="14" y2="120" stroke-width="1.5"/>'
+    +'<line x1="12" y1="160" x2="14" y2="160" stroke-width="1.5"/>'
+    +'<line x1="12" y1="200" x2="14" y2="200" stroke-width="1.5"/>'
+    +'<line x1="12" y1="240" x2="14" y2="240" stroke-width="1.5"/>'
+    +'<line x1="12" y1="280" x2="14" y2="280" stroke-width="1.5"/>'
+    +'<line x1="12" y1="320" x2="14" y2="320" stroke-width="1.5"/>'
+    +'<line x1="12" y1="360" x2="14" y2="360" stroke-width="1.5"/>'
+    +'<line x1="12" y1="400" x2="14" y2="400" stroke-width="1.5"/>'
+    +'<line x1="66" y1="0" x2="68" y2="0" stroke-width="1.5"/>'
+    +'<line x1="66" y1="40" x2="68" y2="40" stroke-width="1.5"/>'
+    +'<line x1="66" y1="80" x2="68" y2="80" stroke-width="1.5"/>'
+    +'<line x1="66" y1="120" x2="68" y2="120" stroke-width="1.5"/>'
+    +'<line x1="66" y1="160" x2="68" y2="160" stroke-width="1.5"/>'
+    +'<line x1="66" y1="200" x2="68" y2="200" stroke-width="1.5"/>'
+    +'<line x1="66" y1="240" x2="68" y2="240" stroke-width="1.5"/>'
+    +'<line x1="66" y1="280" x2="68" y2="280" stroke-width="1.5"/>'
+    +'<line x1="66" y1="320" x2="68" y2="320" stroke-width="1.5"/>'
+    +'<line x1="66" y1="360" x2="68" y2="360" stroke-width="1.5"/>'
+    +'<line x1="66" y1="400" x2="68" y2="400" stroke-width="1.5"/>'
+    +'</g>'
+    // Tap
+    +'<rect x="28" y="410" width="24" height="10" rx="3" fill="rgba(60,120,160,0.5)" stroke="rgba(80,160,220,0.5)" stroke-width="1.5"/>'
+    // Reading line - draggable (starts displaced upward = wrong position)
+    +'<line id="readLine" x1="-16" y1="150" x2="96" y2="150" stroke="#f5a623" stroke-width="3" stroke-dasharray="8 5" style="cursor:ns-resize;filter:drop-shadow(0 0 5px rgba(245,166,35,0.8))"/>'
+    +'<circle id="handleL" cx="-8" cy="150" r="8" fill="#f5a623" stroke="white" stroke-width="2" style="cursor:ns-resize;filter:drop-shadow(0 0 4px rgba(245,166,35,0.7))"/>'
+    +'<circle id="handleR" cx="88" cy="150" r="8" fill="#f5a623" stroke="white" stroke-width="2" style="cursor:ns-resize;filter:drop-shadow(0 0 4px rgba(245,166,35,0.7))"/>'
+    // Eye icon on right side (shows correct eye level concept)
+    +'<text x="75" y="155" font-size="12" style="cursor:ns-resize">👁</text>'
+    +'</svg>'
+    +'</div></div>'
+
+    // RIGHT: controls
+    +'<div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:0.85rem">'
+    +'<div class="readout-display"><div class="readout-label">Volume lido</div><div class="readout-val" id="readVal">—</div><div class="readout-unit">mL</div></div>'
+    +'<div class="slider-wrap">'
+    +'<label style="font-size:0.72rem;color:var(--text3)">🔘 Arraste a linha ou use o controle (0,00 a 50,00 mL)</label>'
+    +'<input type="range" id="burSlider" min="0" max="50" step="0.01">'
+    +'</div>'
+    +'<div style="background:rgba(245,166,35,0.08);border:1px solid rgba(245,166,35,0.35);border-radius:10px;padding:0.75rem;font-size:0.78rem;color:var(--text2);line-height:1.6">'
+    +'💡 <strong>Lembre:</strong> olhos ao nível do líquido, leia o <strong>ponto mais baixo do "U"</strong> — onde a linha tracejada vermelha está na imagem de referência.'
+    +'</div>'
+    +'<div class="feedback-box" id="bFb"></div>'
+    +'<div style="display:flex;gap:0.75rem">'
+    +'<button class="btn-primary" id="checkBur" style="flex:1">✅ Confirmar Leitura</button>'
+    +'<button class="btn-secondary" onclick="cancelPractice()">🚪 Sair</button>'
+    +'</div></div>'
+    +'</div></div>';
+
+  var svg=document.getElementById('buretaSVG');
+  var liqRect=document.getElementById('liqRect');
+  var menPath=document.getElementById('meniscusPath');
+  var readLine=document.getElementById('readLine');
+  var handleL=document.getElementById('handleL');
+  var handleR=document.getElementById('handleR');
+  var eyeIcon=svg.querySelector('text:last-of-type');
+  var readVal=document.getElementById('readVal');
+  var slider=document.getElementById('burSlider');
+
+  function volToY(v){return TUBE_TOP+(v/50)*(TUBE_BOT-TUBE_TOP);}
+
+  // Render fixed liquid at TARGET — shoulders at volToY(TARGET), bottom of U at volToY(TARGET)+DEPTH
+  function renderLiquid(){
+    var shoulder=volToY(TARGET);
+    var bottom=shoulder+MENISCUS_DEPTH;
+    liqRect.setAttribute('y',0);
+    liqRect.setAttribute('height',shoulder);
+    // U-curve: start at left shoulder, curve down to bottom, back up to right shoulder
+    menPath.setAttribute('d',
+      'M14,'+shoulder+' Q40,'+bottom+' 66,'+shoulder+' L66,'+(shoulder-2)+' L14,'+(shoulder-2)+' Z'
+    );
+  }
+
+  // readLineY is the absolute SVG Y of the reading line
+  // The displayed volume = what graduation the line sits at
+  // Correct answer: line at volToY(TARGET)+MENISCUS_DEPTH (bottom of U)
+  // If line at Y → volume reading = (Y/TUBE_BOT)*50  [since TUBE_TOP=0]
+  var correctLineY = volToY(TARGET)+MENISCUS_DEPTH; // bottom of U in SVG coords
+  // Start line ABOVE correct (at shoulder level minus random offset = clearly wrong)
+  var readLineY = volToY(TARGET) - startOffsetUp; // starts above the shoulder = wrong
+  readLineY = Math.max(TUBE_TOP+5, readLineY);
+
+  function getDisplayedVol(lineY){
+    // Convert SVG line position to bureta reading
+    // lineY=0 → 0mL, lineY=TUBE_BOT → 50mL
+    var v=(lineY/TUBE_BOT)*50;
+    return Math.round(Math.min(50,Math.max(0,v))*100)/100;
+  }
+
+  function renderLine(){
+    readLine.setAttribute('y1',readLineY);readLine.setAttribute('y2',readLineY);
+    handleL.setAttribute('cy',readLineY);handleR.setAttribute('cy',readLineY);
+    if(eyeIcon) eyeIcon.setAttribute('y',readLineY+4);
+    var vol=getDisplayedVol(readLineY);
+    readVal.textContent=vol.toFixed(2);
+    slider.value=vol;
+  }
+
+  renderLiquid();
+  renderLine();
+
+  // Drag
+  var dragging=false,dragStartY=0;
+  function svgY(e){
+    var rect=svg.getBoundingClientRect();
+    var clientY;
+    if(e.touches&&e.touches.length>0) clientY=e.touches[0].clientY;
+    else if(e.changedTouches&&e.changedTouches.length>0) clientY=e.changedTouches[0].clientY;
+    else clientY=e.clientY;
+    return (clientY-rect.top)*(420/rect.height);
+  }
+  function startDrag(e){dragging=true;dragStartY=svgY(e);e.preventDefault();}
+  readLine.addEventListener('mousedown',startDrag);
+  handleL.addEventListener('mousedown',startDrag);
+  handleR.addEventListener('mousedown',startDrag);
+  readLine.addEventListener('touchstart',startDrag,{passive:false});
+  handleL.addEventListener('touchstart',startDrag,{passive:false});
+  handleR.addEventListener('touchstart',startDrag,{passive:false});
+  var moveH=function(e){
+    if(!dragging)return;e.preventDefault();
+    var y=svgY(e);
+    readLineY=Math.min(TUBE_BOT+MENISCUS_DEPTH+5,Math.max(TUBE_TOP,readLineY+(y-dragStartY)));
+    dragStartY=y;
+    renderLine();
+  };
+  var upH=function(){dragging=false;};
+  window.addEventListener('mousemove',moveH);window.addEventListener('mouseup',upH);
+  window.addEventListener('touchmove',moveH,{passive:false});window.addEventListener('touchend',upH);
+
+  currentMiniCleanup=function(){
+    window.removeEventListener('mousemove',moveH);window.removeEventListener('mouseup',upH);
+    window.removeEventListener('touchmove',moveH);window.removeEventListener('touchend',upH);
+  };
+
+  slider.value=getDisplayedVol(readLineY);
+  slider.oninput=function(){
+    var v=Math.round(parseFloat(slider.value)*100)/100;
+    // Convert v back to lineY: lineY = (v/50)*TUBE_BOT
+    readLineY=(v/50)*TUBE_BOT;
+    renderLine();
+  };
+
+  document.getElementById('checkBur').onclick=function(){
+    if(answered)return;
+    var displayedVol=getDisplayedVol(readLineY);
+    // Correct: line must be at bottom of U = correctLineY ± tolerance in pixels
+    var lineTolerance=MENISCUS_DEPTH*0.7; // ~15px tolerance
+    var distFromCorrect=Math.abs(readLineY-correctLineY);
+    var fb=document.getElementById('bFb');fb.classList.add('show');
+    if(distFromCorrect<=lineTolerance){
+      answered=true;
+      fb.innerHTML='<div class="eny-feedback"><div class="eny-avatar">👩‍🏫</div>'
+        +'<div class="eny-bubble eny-correct"><div class="eny-name">Profa. Eny <span class="eny-tag correct-tag">✅ Leitura correta!</span></div>'
+        +'<div class="eny-text">Perfeito! Você alinhou a linha com o <strong>fundo do menisco côncavo</strong> — leitura de '+displayedVol.toFixed(2)+' mL. Essa é a técnica correta para evitar o erro de paralaxe. +30 pts!</div></div></div>';
+      if(currentMiniCleanup){currentMiniCleanup();currentMiniCleanup=null;}
+      setTimeout(function(){doneMini(pid);},2000);
+    } else {
+      var below=(readLineY<correctLineY);
+      fb.classList.add('wrong-fb');
+      fb.innerHTML='<div class="eny-feedback"><div class="eny-avatar">👩‍🏫</div>'
+        +'<div class="eny-bubble eny-wrong"><div class="eny-name">Profa. Eny <span class="eny-tag wrong-tag">❌ Posição incorreta</span></div>'
+        +'<div class="eny-text">Você marcou '+displayedVol.toFixed(2)+' mL, mas a linha está '+(below?'acima dos ombros do menisco (leitura pela borda superior — erro!)':'abaixo do fundo do U')+'. A linha deve estar exatamente tangente ao <strong>ponto mais baixo</strong> do "U". Olhe a imagem de referência! -10 mL.</div></div></div>';
+      loseReagent(10);
+    }
+  };
+}
+
+// ═══════════════════════════════════════════════════════
+//  MINI GAME: HEATING (Prática 2)
+// ═══════════════════════════════════════════════════════
+function renderHeating(pid,sc){
+  var temp=25,interval=null;
+  sc.innerHTML='<div class="mini-card">'
+    +'<div class="mini-title">🎮 Desafio Prático · Aquecimento Controlado</div>'
+    +'<div class="mini-h">Desidratar o CuSO₄·5H₂O na temperatura correta</div>'
+    +'<div class="mini-desc">Aqueça até a faixa ideal. Depois clique em PARAR e verifique a temperatura.</div>'
+    +'<div class="target-box"><div class="target-label">Faixa ideal para CuSO₄·5H₂O</div><div class="target-val">400 – 500 °C</div></div>'
+    +'<div class="thermo-wrapper">'
+      +'<div class="thermo-column">'
+        +'<div class="thermo-tube"><div class="thermo-mercury" id="mercury" style="height:3%"></div></div>'
+        +'<div class="thermo-bulb"></div>'
+        +'<div class="thermo-temp" id="tDisp">25</div>'
+        +'<div class="thermo-unit">°C</div>'
+      +'</div>'
+      +'<div class="thermo-controls">'
+        +'<div class="thermo-zone"><div class="zone-label">🌡️ Temperatura atual</div><div class="zone-range" id="zoneLabel">Ambiente</div></div>'
+        +'<div class="thermo-zone target-zone"><div class="zone-label">🎯 Faixa alvo</div><div class="zone-range">400 – 500 °C</div></div>'
+        +'<div class="heat-btns"><button class="btn-heat" id="heatBtn">🔥 Aquecer</button><button class="btn-stop" id="stopBtn">⏹ Parar</button></div>'
+      +'</div>'
+    +'</div>'
+    +'<div class="feedback-box" id="hFb"></div>'
+    +'<div class="mini-actions" style="margin-top:0.75rem"><button class="btn-secondary" onclick="cancelPractice()">🚪 Sair</button></div>'
+    +'</div>';
+
+  var merc=document.getElementById('mercury'),td=document.getElementById('tDisp'),zl=document.getElementById('zoneLabel');
+  function setTemp(t){
+    temp=Math.min(700,Math.max(0,t));
+    merc.style.height=(temp/700*100)+'%';td.textContent=Math.round(temp);
+    zl.textContent=temp<100?'Ambiente':temp<400?'Aquecendo...':temp<=500?'✅ Faixa ideal!':temp<560?'⚠️ Quente demais':'🔥 PERIGOSO!';
+  }
+  var stopFn=function(){if(interval){clearInterval(interval);interval=null;}};
+  document.getElementById('heatBtn').onclick=function(){stopFn();interval=setInterval(function(){if(temp<800)setTemp(temp+10);},80);};
+  document.getElementById('stopBtn').onclick=function(){
+    stopFn();
+    var fb=document.getElementById('hFb');fb.classList.add('show');
+    if(temp>=400&&temp<=500){
+      fb.innerHTML='<div class="eny-feedback"><div class="eny-avatar">👩‍🏫</div>'
+        +'<div class="eny-bubble eny-correct"><div class="eny-name">Profa. Eny <span class="eny-tag correct-tag">✅ Temperatura ideal!</span></div>'
+        +'<div class="eny-text">'+Math.round(temp)+'°C — perfeito! +30 pts!</div></div></div>';
+      setTimeout(function(){doneMini(pid);},1600);
+    } else {
+      fb.classList.add('wrong-fb');
+      fb.innerHTML='<div class="eny-feedback"><div class="eny-avatar">👩‍🏫</div>'
+        +'<div class="eny-bubble eny-wrong"><div class="eny-name">Profa. Eny <span class="eny-tag wrong-tag">❌ Fora da faixa</span></div>'
+        +'<div class="eny-text">'+Math.round(temp)+'°C fora da faixa 400–500°C. Tente novamente! -15 mL.</div></div></div>';
+      loseReagent(15);setTimeout(function(){fb.classList.remove('show');},2500);
+    }
+  };
+}
+
+// ═══════════════════════════════════════════════════════
+//  MINI GAME: TITRATION (Prática 5)
+// ═══════════════════════════════════════════════════════
+function renderTitration(pid,sc){
+  var eqVol=Math.round((24.6+Math.random()*0.2)*100)/100;
+  var vol=0,answered=false,holdInterval=null;
+
+  function calcPH(v){
+    if(v<=0)return 3.5;
+    var r=v/eqVol;
+    if(r<0.95)return 3.5+3.8*Math.pow(r,1.4);
+    if(r<0.99)return 7.2+(r-0.95)/0.04*2.3;
+    if(r<1.0)return 9.5+(r-0.99)/0.01*1.5;
+    if(r<1.01)return 11.0+(r-1.0)/0.01*1.2;
+    return Math.min(13.5,12.2+(r-1.01)*5);
+  }
+  function pHtoColor(ph){
+    // Biftalate solution is a faint straw/cream color, not pure clear
+    if(ph<7.0)return {fill:'rgba(230,215,160,0.75)',label:'Amarelo-palha (solução de biftalato)',emoji:'🟡'};
+    if(ph<8.2)return {fill:'rgba(240,220,170,0.72)',label:'Levemente amarelado',emoji:'🟡'};
+    if(ph<8.6)return {fill:'rgba(255,210,225,0.88)',label:'Rosa muito fraco — quase no ponto!',emoji:'🌸'};
+    if(ph<9.2)return {fill:'rgba(255,170,205,0.90)',label:'Rosa claro — ponto de equivalência!',emoji:'🩷'};
+    if(ph<10.0)return {fill:'rgba(240,120,175,0.92)',label:'Rosa médio — ultrapassou levemente',emoji:'🌺'};
+    return {fill:'rgba(215,70,150,0.93)',label:'Rosa intenso — excesso!',emoji:'🔴'};
+  }
+
+  sc.innerHTML='<div class="mini-card" style="padding:1.25rem">'
+    +'<div class="mini-title">🎮 Desafio Prático · Titulação Ácido-Base</div>'
+    +'<div class="mini-h">Padronização: NaOH vs Biftalato de Potássio</div>'
+    +'<div class="mini-desc" style="margin-bottom:1rem">Adicione NaOH com fenolftaleína. Ponto final: <strong>rosa claro persistente</strong>. Vá devagar perto do equivalente!</div>'
+    +'<div style="display:flex;gap:1.5rem;flex-wrap:wrap;align-items:flex-start">'
+    +'<div style="display:flex;flex-direction:column;align-items:center;gap:0;flex-shrink:0">'
+    +'<svg viewBox="0 0 56 200" width="56" height="200" xmlns="http://www.w3.org/2000/svg">'
+    +'<rect x="18" y="0" width="20" height="188" rx="3" fill="rgba(200,220,255,0.12)" stroke="rgba(100,160,220,0.5)" stroke-width="1.5"/>'
+    +'<rect id="naohLiq" x="19" y="1" width="18" height="100" rx="2" fill="rgba(200,220,255,0.6)"/>'
+    +'<rect x="22" y="188" width="12" height="8" rx="2" fill="rgba(100,160,220,0.5)"/>'
+    +'</svg>'
+    +'<svg id="erlSVG" viewBox="0 0 120 130" width="120" height="130" xmlns="http://www.w3.org/2000/svg">'
+    +'<defs><clipPath id="erlClip"><path d="M42 8 L42 55 L8 118 Q8 126 18 126 L102 126 Q112 126 112 118 L78 55 L78 8 Z"/></clipPath></defs>'
+    +'<path d="M42 8 L42 55 L8 118 Q8 126 18 126 L102 126 Q112 126 112 118 L78 55 L78 8 Z" fill="rgba(200,230,210,0.1)" stroke="rgba(80,200,140,0.55)" stroke-width="2.5"/>'
+    +'<rect id="erlFill" x="9" y="72" width="102" height="53" clip-path="url(#erlClip)" style="fill:rgba(230,215,160,0.75);transition:fill 0.7s ease"/>'
+    +'<rect x="40" y="0" width="40" height="12" rx="3" fill="rgba(200,230,210,0.15)" stroke="rgba(80,200,140,0.4)" stroke-width="1.5"/>'
+    +'</svg>'
+    +'<div id="colorLabel" style="font-size:0.75rem;color:var(--text2);text-align:center;margin-top:4px">⚪ Incolor</div>'
+    +'</div>'
+    +'<div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:0.75rem">'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem">'
+    +'<div class="readout-display" style="padding:0.75rem"><div class="readout-label">NaOH adicionado</div><div class="readout-val" id="volDisp" style="font-size:1.6rem">0.00</div><div class="readout-unit">mL</div></div>'
+    +'<div class="readout-display" style="padding:0.75rem;border-color:rgba(100,200,255,0.4)"><div class="readout-label">pH medido</div><div class="readout-val" id="phDisp" style="font-size:1.6rem;color:#7fb8f5">3.5</div><div class="readout-unit">unidades</div></div>'
+    +'</div>'
+    +'<div style="background:var(--bg3);border-radius:10px;padding:0.75rem;border:1px solid var(--border)">'
+    +'<div style="font-size:0.68rem;color:var(--text3);margin-bottom:0.4rem;text-transform:uppercase;letter-spacing:1px">Escala de pH</div>'
+    +'<div style="position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,#e55 0%,#f90 14%,#ff0 28%,#8f8 50%,#4af 70%,#44f 100%);margin-bottom:0.3rem">'
+    +'<div id="phCursor" style="position:absolute;top:-3px;width:6px;height:20px;background:white;border:2px solid #333;border-radius:3px;transform:translateX(-50%);left:20%;transition:left 0.3s;box-shadow:0 0 4px rgba(0,0,0,0.5)"></div>'
+    +'</div>'
+    +'<div style="display:flex;justify-content:space-between;font-size:0.6rem;color:var(--text3);font-family:var(--mono)"><span>0</span><span>2</span><span>4</span><span>6</span><span>7</span><span>9</span><span>11</span><span>14</span></div>'
+    +'</div>'
+    +'<button class="drop-btn" id="d5">💧 +5 mL <span style="font-size:0.7rem;opacity:0.7">(longe do PE)</span></button>'
+    +'<button class="drop-btn" id="d1" style="background:linear-gradient(135deg,#2a7fbf,#1a5080)">💧 +1 mL</button>'
+    +'<button class="drop-btn" id="d01" style="background:linear-gradient(135deg,#1f6fa0,#0f3f60)">💧 +0,1 mL</button>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.4rem">'
+    +'<button class="drop-btn" id="d001" style="background:linear-gradient(135deg,#156080,#083050);font-size:0.78rem">💧 +0,01 mL</button>'
+    +'<button class="drop-btn" id="dHold" style="background:linear-gradient(135deg,#156080,#083050);font-size:0.78rem">⏱ Segurar gota</button>'
+    +'</div>'
+    +'<div class="feedback-box" id="tFb"></div>'
+    +'<button class="btn-secondary" onclick="cancelPractice()" style="width:100%">🚪 Sair</button>'
+    +'</div></div></div>';
+
+  function refreshDisplay(){
+    var ph=calcPH(vol);
+    var c=pHtoColor(ph);
+    document.getElementById('erlFill').style.fill=c.fill;
+    document.getElementById('colorLabel').textContent=c.emoji+' '+c.label;
+    var remaining=Math.max(0,50-vol);
+    document.getElementById('naohLiq').setAttribute('height',Math.max(0,(remaining/50)*186));
+    document.getElementById('volDisp').textContent=vol.toFixed(2);
+    document.getElementById('phDisp').textContent=ph.toFixed(2);
+    document.getElementById('phCursor').style.left=(ph/14*100).toFixed(1)+'%';
+  }
+  function addVol(dv){
+    if(answered)return;
+    vol=Math.round((vol+dv)*1000)/1000;
+    refreshDisplay();
+    var ph=calcPH(vol);
+    var fb=document.getElementById('tFb');
+
+    // ── DANGER ZONE WARNING (close but not yet over) ──
+    if(ph>=7.5&&ph<8.5&&!answered){
+      fb.classList.add('show');fb.classList.remove('wrong-fb');
+      fb.innerHTML='<div style="display:flex;align-items:center;gap:0.5rem;font-size:0.82rem;color:var(--amber)">⚡ <strong>Atenção!</strong> pH '+ph.toFixed(1)+' — você está chegando no ponto de equivalência! Vá gota a gota agora!</div>';
+    }
+
+    // ── CORRECT ENDPOINT ──
+    if(ph>=8.5&&ph<=10.5&&!answered){
+      answered=true;clearInterval(holdInterval);holdInterval=null;
+      ['d5','d1','d01','d001','dHold'].forEach(function(id){var b=document.getElementById(id);if(b)b.disabled=true;});
+      fb.classList.add('show');fb.classList.remove('wrong-fb');
+      fb.innerHTML='<div class="eny-feedback"><div class="eny-avatar">👩‍🏫</div>'
+        +'<div class="eny-bubble eny-correct"><div class="eny-name">Profa. Eny <span class="eny-tag correct-tag">🎯 Ponto Final!</span></div>'
+        +'<div class="eny-text">'+vol.toFixed(2)+' mL de NaOH — rosa claro persistente a pH '+ph.toFixed(1)+'! Excelente técnica de titulação! O resultado é preciso e dentro do intervalo aceito.</div></div></div>';
+      setTimeout(function(){doneMini(pid);},2000);
+
+    // ── SLIGHT OVERSHOOT — warning, not fatal yet ──
+    } else if(ph>10.5&&ph<=11.5&&!answered){
+      fb.classList.add('show','wrong-fb');
+      fb.innerHTML='<div style="display:flex;align-items:center;gap:0.5rem;font-size:0.82rem;color:#f08080">🔴 <strong>Passou do ponto!</strong> pH '+ph.toFixed(1)+' — cor rosa intenso. O PE já ficou para trás. -5 mL de reagente. <em>Em prática real isto invalidaria o resultado!</em></div>';
+      loseReagent(5);
+      // Lock +5mL and +1mL to force precision
+      var d5b=document.getElementById('d5');if(d5b)d5b.disabled=true;
+      var d1b=document.getElementById('d1');if(d1b)d1b.disabled=true;
+
+    // ── BIG OVERSHOOT — game over ──
+    } else if((ph>11.5||vol>eqVol*1.2)&&!answered){
+      answered=true;clearInterval(holdInterval);holdInterval=null;
+      ['d5','d1','d01','d001','dHold'].forEach(function(id){var b=document.getElementById(id);if(b)b.disabled=true;});
+      fb.classList.add('show','wrong-fb');
+      var excess=Math.round((vol-eqVol)*100)/100;
+      fb.innerHTML='<div class="eny-feedback"><div class="eny-avatar">👩‍🏫</div>'
+        +'<div class="eny-bubble eny-wrong"><div class="eny-name">Profa. Eny <span class="eny-tag wrong-tag">💥 Titulação arruinada!</span></div>'
+        +'<div class="eny-text">'+vol.toFixed(2)+' mL — você adicionou '+excess.toFixed(2)+' mL ALÉM do ponto de equivalência (pH '+ph.toFixed(1)+'). A solução ficou magenta intenso. Em bancada real, descartaria e recomeçaria do zero! -20 mL de reagente.</div></div></div>';
+      loseReagent(20);
+    }
+  }
+  refreshDisplay();
+  document.getElementById('d5').onclick=function(){addVol(5);};
+  document.getElementById('d1').onclick=function(){addVol(1);};
+  document.getElementById('d01').onclick=function(){addVol(0.1);};
+  document.getElementById('d001').onclick=function(){addVol(0.01);};
+  var holdBtn=document.getElementById('dHold');
+  holdBtn.addEventListener('mousedown',function(){if(!answered)holdInterval=setInterval(function(){addVol(0.02);},80);});
+  holdBtn.addEventListener('touchstart',function(){if(!answered)holdInterval=setInterval(function(){addVol(0.02);},80);},{passive:true});
+  var stopHold=function(){clearInterval(holdInterval);holdInterval=null;};
+  holdBtn.addEventListener('mouseup',stopHold);holdBtn.addEventListener('mouseleave',stopHold);holdBtn.addEventListener('touchend',stopHold);
+}
+
+// ═══════════════════════════════════════════════════════
+//  MINI GAME: GRAVIMETRIA DO FERRO (Prática 3)
+// ═══════════════════════════════════════════════════════
+function renderGravimetry(pid,sc){
+  var step=0;
+  // Generate random mass values for step 3 calculation
+  // %Fe real between 45-60% (limonite range)
+  var pctReal=Math.round((45+Math.random()*15)*10)/10;
+  var massAmostra=Math.round((0.45+Math.random()*0.15)*10000)/10000;
+  var FACTOR=2*55.845/159.69; // gravimetric factor Fe in Fe2O3
+  var massOxido=Math.round(massAmostra*(pctReal/100)/FACTOR*10000)/10000;
+  var correctPct=Math.round(massOxido*FACTOR/massAmostra*100*10)/10;
+
+  // Step questions and answers
+  var steps=[
+    {
+      title:'Etapa 1 de 3 — Precipitação',
+      desc:'A amostra de limonita foi digerida em HCl. O ferro está como Fe³⁺ em solução. Qual reagente você adiciona para precipitar seletivamente o Fe(OH)₃?',
+      opts:['Hidróxido de amônio (NH₄OH)','Hidróxido de sódio (NaOH) concentrado','Ácido clorídrico diluído (HCl)','Água destilada quente'],
+      correct:0,
+      okMsg:'Correto! NH₄OH precipita o Fe(OH)₃ seletivamente: Fe³⁺ + 3NH₄OH → Fe(OH)₃↓ + 3NH₄⁺. O NH₄⁺ formado ainda ajuda a coagular o precipitado gelatinoso.',
+      errMsg:'Incorreto. NH₄OH é o único reagente que precipita Fe(OH)₃ seletivamente neste pH. NaOH co-precipita outros metais; HCl dissolve o precipitado; água não precipita nada.'
+    },
+    {
+      title:'Etapa 2 de 3 — Teste de lavagem',
+      desc:'Você lavou o precipitado de Fe(OH)₃ e coletou a água de lavagem. Ao adicionar uma gota de AgNO₃, a solução ficou levemente turva (esbranquiçada). O que isso indica?',
+      opts:['Ainda há cloreto — continue lavando','O precipitado está bem lavado — pode calcinar','O Fe(OH)₃ está dissolvendo — troque a solução de lavagem','O pH está muito alto — acidifique'],
+      correct:0,
+      okMsg:'Correto! A turvação com AgNO₃ indica formação de AgCl, ou seja, ainda há Cl⁻ na solução de lavagem. Isso significa que o precipitado ainda contém cloretos e a lavagem deve continuar até a solução de lavagem ficar cristalina.',
+      errMsg:'Incorreto. A turvação com AgNO₃ é positiva para cloreto (AgCl branco). O precipitado só estará pronto para calcinar quando a água de lavagem não apresentar mais turbidez com AgNO₃.'
+    },
+    {
+      title:'Etapa 3 de 3 — Resultado',
+      desc:'Após calcinar a 1000°C, você obteve os dados abaixo. Qual é a porcentagem de ferro na amostra?',
+      massDados:true,
+      correct:0 // será definido dinamicamente
+    }
+  ];
+
+  function renderStep(){
+    var sc2=document.getElementById('graviContent');
+    if(!sc2)return;
+    var s=steps[step];
+
+    if(step<2){
+      // Normal multiple choice step
+      var optsHtml=s.opts.map(function(o,i){
+        return '<button class="gravi-opt opt-btn" data-gi="'+i+'"><span class="opt-letter">'+['A','B','C','D'][i]+'</span>'+o+'</button>';
+      }).join('');
+      sc2.innerHTML='<div style="background:var(--bg3);border-radius:14px;padding:1.25rem">'
+        +'<div style="font-weight:700;color:var(--amber);margin-bottom:0.75rem">⚗️ '+s.title+'</div>'
+        +'<div style="font-size:0.88rem;color:var(--text2);line-height:1.6;margin-bottom:1rem">'+s.desc+'</div>'
+        +'<div style="display:flex;flex-direction:column;gap:0.6rem">'+optsHtml+'</div>'
+        +'<div class="feedback-box" id="gFb"></div>'
+        +'</div>';
+
+      document.querySelectorAll('.gravi-opt').forEach(function(btn){
+        btn.onclick=function(){
+          var i=parseInt(btn.dataset.gi);
+          // Lock all immediately — one answer only
+          document.querySelectorAll('.gravi-opt').forEach(function(b){b.disabled=true;b.onclick=null;});
+          var fb=document.getElementById('gFb');fb.classList.add('show');
+          if(i===s.correct){
+            btn.classList.add('correct');
+            fb.innerHTML='<div class="eny-feedback"><div class="eny-avatar">👩‍🏫</div>'
+              +'<div class="eny-bubble eny-correct"><div class="eny-name">Profa. Eny <span class="eny-tag correct-tag">✅ Correto!</span></div>'
+              +'<div class="eny-text">'+s.okMsg+'</div></div></div>';
+            setTimeout(function(){step++;renderStep();},1800);
+          } else {
+            btn.classList.add('wrong');
+            document.querySelectorAll('.gravi-opt')[s.correct].classList.add('correct');
+            fb.classList.add('wrong-fb');
+            fb.innerHTML='<div class="eny-feedback"><div class="eny-avatar">👩‍🏫</div>'
+              +'<div class="eny-bubble eny-wrong"><div class="eny-name">Profa. Eny <span class="eny-tag wrong-tag">❌ Incorreto</span></div>'
+              +'<div class="eny-text">'+s.errMsg+'</div></div></div>';
+            loseReagent(5);
+            // Always advance after a moment
+            setTimeout(function(){step++;renderStep();},2200);
+          }
+        };
+      });
+
+    } else {
+      // Step 3: simplified calculation — 4 options, one correct
+      var wrong1=Math.round((correctPct+Math.random()*8+4)*10)/10;
+      var wrong2=Math.round((correctPct-Math.random()*6-3)*10)/10;
+      var wrong3=Math.round((massOxido/massAmostra*100)*10)/10; // wrong: no gravimetric factor
+      var opts3=[
+        {label:correctPct.toFixed(1)+'%', correct:true},
+        {label:wrong1.toFixed(1)+'%', correct:false},
+        {label:wrong2.toFixed(1)+'%', correct:false},
+        {label:wrong3.toFixed(1)+'% (sem fator gravimétrico)', correct:false}
+      ];
+      // Shuffle
+      for(var i=opts3.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=opts3[i];opts3[i]=opts3[j];opts3[j]=t;}
+      var correctIdx3=opts3.findIndex(function(o){return o.correct;});
+      var letters3=['A','B','C','D'];
+      var opts3Html=opts3.map(function(o,i){
+        return '<button class="gravi3-opt opt-btn" data-gi3="'+i+'"><span class="opt-letter">'+letters3[i]+'</span>'+o.label+'</button>';
+      }).join('');
+
+      sc2.innerHTML='<div style="background:var(--bg3);border-radius:14px;padding:1.25rem">'
+        +'<div style="font-weight:700;color:var(--amber);margin-bottom:0.75rem">⚖️ Etapa 3 de 3 — Resultado final</div>'
+        +'<div style="font-size:0.88rem;color:var(--text2);line-height:1.6;margin-bottom:0.75rem">Após calcinar a 1000°C, os dados obtidos foram:</div>'
+        +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1rem">'
+          +'<div style="background:var(--bg2);border-radius:10px;padding:0.75rem;text-align:center">'
+            +'<div style="font-size:0.65rem;color:var(--text3);letter-spacing:1px;margin-bottom:4px">Massa de Fe₂O₃</div>'
+            +'<div style="font-family:var(--mono);font-size:1.3rem;color:var(--amber);font-weight:700">'+massOxido.toFixed(4)+' g</div>'
+          +'</div>'
+          +'<div style="background:var(--bg2);border-radius:10px;padding:0.75rem;text-align:center">'
+            +'<div style="font-size:0.65rem;color:var(--text3);letter-spacing:1px;margin-bottom:4px">Massa da amostra</div>'
+            +'<div style="font-family:var(--mono);font-size:1.3rem;color:var(--amber);font-weight:700">'+massAmostra.toFixed(4)+' g</div>'
+          +'</div>'
+        +'</div>'
+        +'<div style="background:rgba(61,214,140,0.06);border:1px dashed var(--green2);border-radius:10px;padding:0.6rem 0.75rem;font-size:0.8rem;color:var(--text2);margin-bottom:1rem">'
+          +'%Fe = ( m<sub>Fe₂O₃</sub> × 0,6994 ) ÷ m<sub>amostra</sub> × 100 &nbsp;&nbsp;|&nbsp;&nbsp; fator 0,6994 = 2×55,845÷159,69'
+        +'</div>'
+        +'<div style="font-size:0.88rem;color:var(--text2);margin-bottom:0.75rem">Qual é o percentual de ferro nesta amostra?</div>'
+        +'<div style="display:flex;flex-direction:column;gap:0.6rem">'+opts3Html+'</div>'
+        +'<div class="feedback-box" id="gFb3"></div>'
+        +'</div>';
+
+      document.querySelectorAll('.gravi3-opt').forEach(function(btn){
+        btn.onclick=function(){
+          var i=parseInt(btn.dataset.gi3);
+          document.querySelectorAll('.gravi3-opt').forEach(function(b){b.disabled=true;b.onclick=null;});
+          var fb=document.getElementById('gFb3');fb.classList.add('show');
+          if(i===correctIdx3){
+            btn.classList.add('correct');
+            fb.innerHTML='<div class="eny-feedback"><div class="eny-avatar">👩‍🏫</div>'
+              +'<div class="eny-bubble eny-correct"><div class="eny-name">Profa. Eny <span class="eny-tag correct-tag">✅ Análise completa!</span></div>'
+              +'<div class="eny-text">Perfeito! %Fe = '+massOxido.toFixed(4)+' × 0,6994 ÷ '+massAmostra.toFixed(4)+' × 100 = '+correctPct.toFixed(1)+'%. Sua limonita tem '+correctPct.toFixed(1)+'% de ferro — valor típico para este minério!</div></div></div>';
+          } else {
+            btn.classList.add('wrong');
+            document.querySelectorAll('.gravi3-opt')[correctIdx3].classList.add('correct');
+            fb.classList.add('wrong-fb');
+            fb.innerHTML='<div class="eny-feedback"><div class="eny-avatar">👩‍🏫</div>'
+              +'<div class="eny-bubble eny-wrong"><div class="eny-name">Profa. Eny <span class="eny-tag wrong-tag">❌ Cálculo incorreto</span></div>'
+              +'<div class="eny-text">O correto é '+correctPct.toFixed(1)+'%. Use o fator 0,6994 (= 2×55,845÷159,69): %Fe = '+massOxido.toFixed(4)+' × 0,6994 ÷ '+massAmostra.toFixed(4)+' × 100. -10 mL.</div></div></div>';
+            loseReagent(10);
+          }
+          // ALWAYS finalize after step 3, win or lose
+          setTimeout(function(){doneMini(pid);},2200);
+        };
+      });
+    }
+  }
+
+  sc.innerHTML='<div class="mini-card">'
+    +'<div class="mini-title">🎮 Desafio Prático · Determinação Gravimétrica de Ferro</div>'
+    +'<div class="mini-h">Conduza a análise completa em 3 etapas</div>'
+    +'<div class="mini-desc">Você tem uma amostra de limonita digerida em HCl. Complete cada etapa do método gravimétrico — uma resposta por etapa, sem volta!</div>'
+    +'<div id="graviContent" style="margin-top:1rem"></div>'
+    +'<div style="margin-top:0.75rem"><button class="btn-secondary" onclick="cancelPractice()">🚪 Sair</button></div>'
+    +'</div>';
+
+  renderStep();
+}
+
+// ═══════════════════════════════════════════════════════
+//  MINI GAME: COLOR PICK (Prática 4)
+// ═══════════════════════════════════════════════════════
+function renderColorPick(pid,sc){
+  var d=PRACTICES[pid].miniData;
+  var colors={'vermelho-vivo':'#e83030','azul':'#2a6fbf','amarelo':'#d4b20a','incolor':'rgba(200,230,220,0.3)','verde-escuro':'#1a6a30'};
+  var optsHtml=d.options.map(function(opt,i){
+    return '<div onclick="checkColor('+i+',\''+opt+'\','+pid+')" style="cursor:pointer;border-radius:16px;overflow:hidden;border:3px solid var(--border);transition:0.2s;text-align:center" id="copt'+i+'">'
+      +'<div style="width:100px;height:80px;background:'+(colors[opt]||'#888')+'"></div>'
+      +'<div style="padding:6px;font-size:0.78rem;color:var(--text2);background:var(--card)">'+opt+'</div>'
+      +'</div>';
+  }).join('');
+  sc.innerHTML='<div class="mini-card">'
+    +'<div class="mini-title">🎮 Desafio · Identificação do Precipitado</div>'
+    +'<div class="mini-h">Qual é a cor do quelato Ni(DMG)₂?</div>'
+    +'<div class="mini-desc">Após adicionar DMG à solução de Ni²⁺ em pH 5–9, um precipitado característico se forma. Clique na cor correta!</div>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;margin:1.5rem 0">'+optsHtml+'</div>'
+    +'<div class="feedback-box" id="colorFb"></div>'
+    +'<div class="mini-actions"><button class="btn-secondary" onclick="cancelPractice()">🚪 Sair</button></div>'
+    +'</div>';
+  window.checkColor=function(i,opt,p){
+    var fb=document.getElementById('colorFb');fb.classList.add('show');
+    var dd=PRACTICES[p].miniData;
+    if(i===dd.correct){
+      fb.innerHTML='<div class="eny-feedback"><div class="eny-avatar">👩‍🏫</div><div class="eny-bubble eny-correct"><div class="eny-name">Profa. Eny <span class="eny-tag correct-tag">✅ Correto!</span></div><div class="eny-text">Ni(DMG)₂ é vermelho-vivo intenso — cor muito característica do quelato de níquel.</div></div></div>';
+      document.querySelectorAll('[id^="copt"]').forEach(function(el){el.style.pointerEvents='none';});
+      document.getElementById('copt'+i).style.borderColor='var(--green)';
+      setTimeout(function(){doneMini(p);},1800);
+    } else {
+      fb.classList.add('wrong-fb');
+      fb.innerHTML='<div class="eny-feedback"><div class="eny-avatar">👩‍🏫</div><div class="eny-bubble eny-wrong"><div class="eny-name">Profa. Eny <span class="eny-tag wrong-tag">❌ Não é '+opt+'</span></div><div class="eny-text">O quelato Ni(DMG)₂ tem uma cor muito intensa e característica. Tente novamente! -5 mL.</div></div></div>';
+      loseReagent(5);document.getElementById('copt'+i).style.borderColor='var(--red)';
+    }
+  };
+}
+
+// ═══════════════════════════════════════════════════════
+//  MINI GAME: MATCHING (Prática 6)
+// ═══════════════════════════════════════════════════════
+function renderMatching(pid,sc){
+  var d=PRACTICES[pid].miniData;
+  var matched=[];
+  var acidOrder=d.pairs.map(function(_,i){return i;}).sort(function(){return Math.random()-0.5;});
+  var prodsHtml=d.pairs.map(function(p,i){
+    return '<div class="opt-btn" id="prod'+i+'" onclick="selectProd('+i+')" style="margin-bottom:0.6rem;cursor:pointer">'+p.product+'</div>';
+  }).join('');
+  var acidsHtml=acidOrder.map(function(origIdx,pos){
+    return '<div class="opt-btn" id="acid'+pos+'" data-orig="'+origIdx+'" onclick="selectAcid('+pos+')" style="margin-bottom:0.6rem;cursor:pointer;font-size:0.8rem">'+d.pairs[origIdx].acid+'</div>';
+  }).join('');
+  sc.innerHTML='<div class="mini-card">'
+    +'<div class="mini-title">🎮 Desafio · Associação Produto–Ácido</div>'
+    +'<div class="mini-h">Associe cada produto ao ácido/base principal</div>'
+    +'<div class="mini-desc">Clique em um produto e depois no ácido correspondente.</div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.5rem 0">'
+    +'<div><div style="font-family:var(--mono);font-size:0.65rem;color:var(--text3);letter-spacing:2px;margin-bottom:0.75rem">PRODUTO</div>'+prodsHtml+'</div>'
+    +'<div><div style="font-family:var(--mono);font-size:0.65rem;color:var(--text3);letter-spacing:2px;margin-bottom:0.75rem">ÁCIDO/BASE</div>'+acidsHtml+'</div>'
+    +'</div><div class="feedback-box" id="mFb"></div>'
+    +'<div class="mini-actions"><button class="btn-secondary" onclick="cancelPractice()">🚪 Sair</button></div></div>';
+  var selProd=-1;
+  window.selectProd=function(i){
+    document.querySelectorAll('[id^="prod"]').forEach(function(el){el.style.borderColor='var(--border)';});
+    selProd=i;document.getElementById('prod'+i).style.borderColor='var(--amber)';
+  };
+  window.selectAcid=function(pos){
+    var fb=document.getElementById('mFb');fb.classList.add('show');
+    if(selProd<0){fb.innerHTML='⚠️ Selecione um produto primeiro!';return;}
+    var origIdx=parseInt(document.getElementById('acid'+pos).dataset.orig);
+    if(selProd===origIdx&&matched.indexOf(selProd)===-1){
+      matched.push(selProd);
+      document.getElementById('prod'+selProd).classList.add('correct');document.getElementById('prod'+selProd).style.pointerEvents='none';
+      document.getElementById('acid'+pos).classList.add('correct');document.getElementById('acid'+pos).style.pointerEvents='none';
+      fb.innerHTML='<div class="eny-feedback"><div class="eny-avatar">👩‍🏫</div><div class="eny-bubble eny-correct"><div class="eny-name">Profa. Eny <span class="eny-tag correct-tag">✅ Correto!</span></div><div class="eny-text">'+d.pairs[selProd].product+' → '+d.pairs[selProd].acid+'</div></div></div>';
+      selProd=-1;
+      if(matched.length===d.pairs.length){fb.innerHTML='<div class="eny-feedback"><div class="eny-avatar">👩‍🏫</div><div class="eny-bubble eny-correct"><div class="eny-name">Profa. Eny <span class="eny-tag correct-tag">🎉 Todos corretos!</span></div><div class="eny-text">Excelente!</div></div></div>';setTimeout(function(){doneMini(pid);},1500);}
+    } else {
+      fb.classList.add('wrong-fb');
+      fb.innerHTML='<div class="eny-feedback"><div class="eny-avatar">👩‍🏫</div><div class="eny-bubble eny-wrong"><div class="eny-name">Profa. Eny <span class="eny-tag wrong-tag">❌ Par incorreto</span></div><div class="eny-text">Tente novamente! -5 mL.</div></div></div>';
+      loseReagent(5);selProd=-1;
+      document.querySelectorAll('[id^="prod"]').forEach(function(el){if(!el.classList.contains('correct'))el.style.borderColor='var(--border)';});
+    }
+  };
+}
+
+// ═══════════════════════════════════════════════════════
+//  MINI GAME: METHOD MATCH (Prática 8)
+// ═══════════════════════════════════════════════════════
+function renderMethodMatch(pid,sc){
+  var d=PRACTICES[pid].miniData;
+  var selsHtml=d.methods.map(function(m,i){
+    var optsHtml=d.methods.map(function(mm){return '<option value="'+mm.indicator+'">'+mm.indicator+'</option>';}).join('');
+    return '<div style="background:var(--bg3);border-radius:12px;padding:1rem;margin-bottom:0.75rem">'
+      +'<div style="font-weight:700;color:var(--green);margin-bottom:0.5rem">'+m.name+'</div>'
+      +'<div style="font-size:0.8rem;color:var(--text3);margin-bottom:0.75rem">Reação: '+m.reaction+'</div>'
+      +'<select id="sel'+i+'" style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:0.82rem;width:100%">'
+      +'<option value="">— Selecione o indicador —</option>'+optsHtml+'</select></div>';
+  }).join('');
+  sc.innerHTML='<div class="mini-card">'
+    +'<div class="mini-title">🎮 Desafio · Métodos de Precipitação</div>'
+    +'<div class="mini-h">Identifique o indicador de cada método argentimétrico</div>'
+    +selsHtml
+    +'<div class="feedback-box" id="mmFb"></div>'
+    +'<div class="mini-actions">'
+    +'<button class="btn-primary" id="checkMM">✅ Verificar</button>'
+    +'<button class="btn-secondary" onclick="cancelPractice()">🚪 Sair</button>'
+    +'</div></div>';
+  document.getElementById('checkMM').onclick=function(){
+    var correct=0;
+    d.methods.forEach(function(m,i){if(document.getElementById('sel'+i).value===m.indicator)correct++;});
+    var fb=document.getElementById('mmFb');fb.classList.add('show');
+    if(correct===d.methods.length){
+      fb.innerHTML='<div class="eny-feedback"><div class="eny-avatar">👩‍🏫</div><div class="eny-bubble eny-correct"><div class="eny-name">Profa. Eny <span class="eny-tag correct-tag">✅ Perfeito!</span></div><div class="eny-text">Mohr=K₂CrO₄, Volhard=Fe³⁺, Fajans=adsorção. Excelente!</div></div></div>';
+      setTimeout(function(){doneMini(pid);},1800);
+    } else {
+      fb.classList.add('wrong-fb');
+      fb.innerHTML='<div class="eny-feedback"><div class="eny-avatar">👩‍🏫</div><div class="eny-bubble eny-wrong"><div class="eny-name">Profa. Eny <span class="eny-tag wrong-tag">❌ '+correct+'/'+d.methods.length+' corretos</span></div><div class="eny-text">Revise: Mohr=cromato, Volhard=Fe³⁺, Fajans=adsorção. -10 mL.</div></div></div>';
+      loseReagent(10);setTimeout(function(){fb.classList.remove('show');},2500);
+    }
+  };
+}
+
+// ═══════════════════════════════════════════════════════
+//  MINI GAME: REDOX / PERMANGANOMETRIA (Prática 9)
+// ═══════════════════════════════════════════════════════
+function renderRedox(pid,sc){
+  var vol=0,eqVol=22.4,answered=false;
+  function getKColor(v){
+    if(v<eqVol*0.95)return{bg:'transparent',label:'Incolor — Mn²⁺ dominante'};
+    if(v<=eqVol+0.2)return{bg:'rgba(255,150,200,0.7)',label:'🎯 Rosa claro — PONTO FINAL!'};
+    return{bg:'rgba(180,30,180,0.7)',label:'Violeta — excesso de KMnO₄!'};
+  }
+  sc.innerHTML='<div class="mini-card">'
+    +'<div class="mini-title">🎮 Desafio · Permanganometria</div>'
+    +'<div class="mini-h">Titule H₂O₂ com KMnO₄ até o ponto final</div>'
+    +'<div class="mini-desc">Adicione KMnO₄ gota a gota. O ponto final é o primeiro rosa claro persistente por 30s. Volume ~22,4 mL.</div>'
+    +'<div class="titration-wrapper">'
+    +'<div class="titration-visual">'
+    +'<div class="bureta-mini" style="background:rgba(180,30,180,0.2);border-color:rgba(180,30,180,0.5)">'
+    +'<div class="bureta-mini-liq" id="kmno4Liq" style="height:100%;background:linear-gradient(0deg,rgba(160,20,200,0.9),rgba(120,10,180,0.7))"></div></div>'
+    +'<svg viewBox="0 0 120 140" style="width:120px;height:140px">'
+    +'<path d="M45 10 L45 70 L10 130 Q10 138 20 138 L100 138 Q110 138 110 130 L75 70 L75 10 Z" fill="rgba(200,230,255,0.3)" stroke="rgba(180,30,180,0.4)" stroke-width="2"/>'
+    +'<rect id="redoxFlask" x="12" y="88" width="96" height="48" rx="4" style="fill:transparent;transition:fill 0.4s"/>'
+    +'</svg></div>'
+    +'<div class="titration-controls">'
+    +'<div class="color-indicator"><div style="width:28px;height:28px;border-radius:50%;border:2px solid var(--border);transition:background 0.5s;flex-shrink:0" id="redoxSwatch"></div>'
+    +'<div class="color-label" id="redoxLabel">Incolor — MnO₄⁻ → Mn²⁺</div></div>'
+    +'<div style="text-align:center;margin:0.5rem 0"><div class="readout-label" style="font-size:0.7rem;color:var(--text3);margin-bottom:4px">KMnO₄ adicionado</div>'
+    +'<div class="volume-counter" id="redoxVol">0.00 <span class="vol-unit">mL</span></div></div>'
+    +'<button class="drop-btn" id="rdrop1" style="background:linear-gradient(135deg,#8a30bf,#5a1080)">💜 +1 mL</button>'
+    +'<button class="drop-btn" id="rdrop01" style="background:linear-gradient(135deg,#7020af,#400870);margin-top:0.4rem">💜 +0,1 mL</button>'
+    +'<button class="drop-btn" id="rdrop001" style="background:linear-gradient(135deg,#601090,#300560);margin-top:0.4rem;font-size:0.8rem">💜 +0,01 mL (gota)</button>'
+    +'<div class="feedback-box" id="rdxFb" style="margin-top:0.75rem"></div>'
+    +'<button class="btn-secondary" onclick="cancelPractice()" style="margin-top:0.5rem;width:100%">🚪 Sair</button>'
+    +'</div></div></div>';
+  function addRdx(dv){
+    if(answered)return;
+    vol=Math.round((vol+dv)*100)/100;
+    var c=getKColor(vol);
+    document.getElementById('kmno4Liq').style.height=Math.max(0,(1-vol/50)*100)+'%';
+    document.getElementById('redoxFlask').style.fill=c.bg;
+    document.getElementById('redoxSwatch').style.background=c.bg||'transparent';
+    document.getElementById('redoxLabel').textContent=c.label;
+    document.getElementById('redoxVol').textContent=vol.toFixed(2)+' mL';
+    var fb=document.getElementById('rdxFb');
+
+    // ── APPROACHING — warn player ──
+    if(vol>=eqVol*0.92&&vol<eqVol&&!answered){
+      fb.classList.add('show');fb.classList.remove('wrong-fb');
+      fb.innerHTML='<div style="display:flex;align-items:center;gap:0.5rem;font-size:0.82rem;color:var(--amber)">⚡ <strong>Quase lá!</strong> '+vol.toFixed(2)+' mL — passe a usar apenas a gota (0,01 mL)! O rosa vai aparecer a qualquer momento.</div>';
+    }
+
+    // ── CORRECT: first pink drop that persists ──
+    if(vol>=eqVol&&vol<=eqVol+0.2&&!answered){
+      answered=true;fb.classList.add('show');fb.classList.remove('wrong-fb');
+      fb.innerHTML='<div class="eny-feedback"><div class="eny-avatar">👩‍🏫</div><div class="eny-bubble eny-correct"><div class="eny-name">Profa. Eny <span class="eny-tag correct-tag">🎯 PONTO FINAL!</span></div><div class="eny-text">'+vol.toFixed(2)+' mL — rosa claro persistente por 30s! Perfeito. O MnO₄⁻ em excesso mínimo deixou a cor rosa antes de desaparecer. Essa é a técnica exata exigida em bancada!</div></div></div>';
+      ['rdrop1','rdrop01','rdrop001'].forEach(function(id){document.getElementById(id).disabled=true;});
+      setTimeout(function(){doneMini(pid);},1800);
+
+    // ── SLIGHT OVERSHOOT: 0.21–0.8 mL beyond EP ──
+    } else if(vol>eqVol+0.2&&vol<=eqVol+0.8&&!answered){
+      fb.classList.add('show','wrong-fb');
+      fb.innerHTML='<div style="display:flex;align-items:center;gap:0.5rem;font-size:0.82rem;color:#f08080">🔴 <strong>Ultrapassou levemente!</strong> '+vol.toFixed(2)+' mL — cor rosa médio. O PE ficou para trás em ~0,'+Math.round((vol-eqVol)*100)+' mL. -10 mL. Em real, resultaria em erro de ~'+Math.round((vol-eqVol)/eqVol*100)+'% no resultado!</div>';
+      loseReagent(10);
+      // Disable +1mL button to force precision
+      var rd1=document.getElementById('rdrop1');if(rd1)rd1.disabled=true;
+
+    // ── BIG OVERSHOOT: game over ──
+    } else if((vol>eqVol+0.8)&&!answered){
+      answered=true;fb.classList.add('show','wrong-fb');
+      var excess=Math.round((vol-eqVol)*100)/100;
+      fb.innerHTML='<div class="eny-feedback"><div class="eny-avatar">👩‍🏫</div><div class="eny-bubble eny-wrong"><div class="eny-name">Profa. Eny <span class="eny-tag wrong-tag">💥 Permanganato em excesso!</span></div><div class="eny-text">'+vol.toFixed(2)+' mL — violeta intenso permanente. Excesso de '+excess.toFixed(2)+' mL de KMnO₄. O Mn²⁺ que deveria ser Mn²⁺ virou MnO₂ (precipitado marrom). Análise invalidada! -20 mL.</div></div></div>';
+      ['rdrop1','rdrop01','rdrop001'].forEach(function(id){document.getElementById(id).disabled=true;});
+      loseReagent(20);
+    }
+  }
+  document.getElementById('rdrop1').onclick=function(){addRdx(1);};
+  document.getElementById('rdrop01').onclick=function(){addRdx(0.1);};
+  document.getElementById('rdrop001').onclick=function(){addRdx(0.01);};
+}
+
+// ═══════════════════════════════════════════════════════
+//  MINI GAME: EQUATION (Prática 10)
+// ═══════════════════════════════════════════════════════
+function renderEquation(pid,sc){
+  var opts=['2S₂O₃²⁻ + I₂ → S₄O₆²⁻ + 2I⁻','S₂O₃²⁻ + I₂ → SO₄²⁻ + 2I⁻','2S₂O₃²⁻ + I₂ → 2S + 2I⁻ + SO₃²⁻','S₂O₃²⁻ + 2I₂ → S₄O₆²⁻ + 4I⁻'];
+  var correct=0;
+  var optsHtml=opts.map(function(opt,i){
+    return '<button class="opt-btn" data-eq="'+i+'" style="font-family:var(--mono);font-size:0.85rem"><span class="opt-letter">'+String.fromCharCode(65+i)+'</span>'+opt+'</button>';
+  }).join('');
+  sc.innerHTML='<div class="mini-card">'
+    +'<div class="mini-title">🎮 Desafio · Equação da Iodometria</div>'
+    +'<div class="mini-h">Qual equação representa corretamente a reação do tiossulfato com o iodo?</div>'
+    +'<div class="mini-desc">Esta é a reação fundamental da iodometria. Identifique a equação balanceada correta.</div>'
+    +'<div style="display:flex;flex-direction:column;gap:0.75rem;margin:1.5rem 0">'+optsHtml+'</div>'
+    +'<div class="feedback-box" id="eqFb"></div>'
+    +'<div class="mini-actions"><button class="btn-secondary" onclick="cancelPractice()">🚪 Sair</button></div></div>';
+  document.querySelectorAll('[data-eq]').forEach(function(btn){
+    btn.onclick=function(){
+      var i=parseInt(btn.dataset.eq);
+      document.querySelectorAll('[data-eq]').forEach(function(b){b.disabled=true;});
+      var fb=document.getElementById('eqFb');fb.classList.add('show');
+      if(i===correct){
+        btn.classList.add('correct');
+        fb.innerHTML='<div class="eny-feedback"><div class="eny-avatar">👩‍🏫</div><div class="eny-bubble eny-correct"><div class="eny-name">Profa. Eny <span class="eny-tag correct-tag">✅ Correto!</span></div><div class="eny-text">2S₂O₃²⁻ + I₂ → S₄O₆²⁻ + 2I⁻. Proporção 2:1 com I₂. S é oxidado a tetrationato; I₂ é reduzido a I⁻.</div></div></div>';
+        setTimeout(function(){doneMini(pid);},1800);
+      } else {
+        btn.classList.add('wrong');document.querySelectorAll('[data-eq]')[correct].classList.add('correct');
+        fb.classList.add('wrong-fb');
+        fb.innerHTML='<div class="eny-feedback"><div class="eny-avatar">👩‍🏫</div><div class="eny-bubble eny-wrong"><div class="eny-name">Profa. Eny <span class="eny-tag wrong-tag">❌ Incorreto</span></div><div class="eny-text">Correta: 2S₂O₃²⁻ + I₂ → S₄O₆²⁻ + 2I⁻. Proporção 2:1. -10 mL.</div></div></div>';
+        loseReagent(10);
+      }
+    };
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  MINI GAME: CURVE (Prática 7)
+// ═══════════════════════════════════════════════════════
+function renderCurve(pid,sc){
+  var curves=[
+    {label:'A – H₃PO₄/NaOH: 2 inflexões',color:'var(--green)',pts:[[0,2],[5,3],[10,4.5],[14,6],[15,7.2],[16,8.5],[18,10],[22,10.5],[28,10.8],[30,11],[34,11.5],[38,12.1],[39,12.5],[40,12.8]]},
+    {label:'B – Monoprótico forte: 1 inflexão',color:'var(--amber)',pts:[[0,1],[5,1.5],[10,2.5],[20,3.5],[24,5],[25,7],[26,9],[30,11],[40,12]]},
+    {label:'C – Curva invertida',color:'var(--red)',pts:[[0,12],[10,11],[20,10],[25,9],[26,7],[27,5],[30,4],[40,2]]},
+    {label:'D – Base fraca: 1 inflexão suave',color:'#7fb8f5',pts:[[0,11],[5,9.5],[10,8],[15,7],[20,6],[24,5.5],[25,5],[26,4.5],[30,4],[40,3]]}
+  ];
+  var cardsHtml=curves.map(function(curve,idx){
+    var polyPts=curve.pts.map(function(p){return (20+p[0]*4)+','+(110-p[1]*7);}).join(' ');
+    return '<div onclick="selectCurve('+idx+')" style="cursor:pointer;background:var(--card);border:2px solid var(--border);border-radius:14px;padding:0.75rem;transition:0.2s" id="curv'+idx+'">'
+      +'<svg viewBox="0 0 200 120" style="width:100%;height:80px">'
+      +'<line x1="20" y1="10" x2="20" y2="110" stroke="var(--border2)" stroke-width="1"/>'
+      +'<line x1="20" y1="110" x2="190" y2="110" stroke="var(--border2)" stroke-width="1"/>'
+      +'<text x="8" y="14" font-size="8" fill="var(--text3)">14</text>'
+      +'<text x="8" y="62" font-size="8" fill="var(--text3)">7</text>'
+      +'<text x="8" y="110" font-size="8" fill="var(--text3)">0</text>'
+      +'<polyline points="'+polyPts+'" fill="none" stroke="'+curve.color+'" stroke-width="2.5" stroke-linejoin="round"/>'
+      +'</svg>'
+      +'<div style="font-size:0.7rem;color:var(--text3);text-align:center">'+curve.label+'</div>'
+      +'</div>';
+  }).join('');
+  sc.innerHTML='<div class="mini-card">'
+    +'<div class="mini-title">🎮 Desafio · Curvas de Titulação</div>'
+    +'<div class="mini-h">Identifique a curva do H₃PO₄ com NaOH (2 inflexões visíveis)</div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.5rem 0">'+cardsHtml+'</div>'
+    +'<div class="feedback-box" id="curvFb"></div>'
+    +'<div class="mini-actions"><button class="btn-secondary" onclick="cancelPractice()">🚪 Sair</button></div></div>';
+  window.selectCurve=function(idx){
+    var fb=document.getElementById('curvFb');fb.classList.add('show');
+    document.querySelectorAll('[id^="curv"]').forEach(function(el){el.style.borderColor='var(--border)';});
+    if(idx===0){
+      document.getElementById('curv0').style.borderColor='var(--green)';
+      fb.innerHTML='<div class="eny-feedback"><div class="eny-avatar">👩‍🏫</div><div class="eny-bubble eny-correct"><div class="eny-name">Profa. Eny <span class="eny-tag correct-tag">✅ Correto!</span></div><div class="eny-text">H₃PO₄ + NaOH tem 2 pontos de inflexão visíveis (pKa₁=2,15 e pKa₂=7,20). O 3º ponto (pKa₃=12,35) não é detectável.</div></div></div>';
+      setTimeout(function(){doneMini(pid);},2000);
+    } else {
+      document.getElementById('curv'+idx).style.borderColor='var(--red)';
+      fb.classList.add('wrong-fb');
+      fb.innerHTML='<div class="eny-feedback"><div class="eny-avatar">👩‍🏫</div><div class="eny-bubble eny-wrong"><div class="eny-name">Profa. Eny <span class="eny-tag wrong-tag">❌ Não é esta curva</span></div><div class="eny-text">H₃PO₄ tem 2 inflexões visíveis. Observe a curva com DUAS mudanças de inclinação. -10 mL.</div></div></div>';
+      loseReagent(10);
+    }
+  };
+}
+
+// ═══════════════════════════════════════════════════════
+//  FINISH PRACTICE — RANKING REVEAL + AUTO-RETURN
+// ═══════════════════════════════════════════════════════
+function getSavedUsers(){
+  var db=getDB();
+  return Object.entries(db)
+    .filter(function(e){return e[0]!==ADMIN_NAME;})
+    .map(function(e){return {name:e[0],score:e[1].score||0,done:(e[1].completed||[]).length};})
+    .sort(function(a,b){return b.score-a.score;});
+}
+function getRankPosition(){
+  if(isFreePlay||user===ADMIN_NAME)return null;
+  var ranked=getSavedUsers();
+  var pos=ranked.findIndex(function(u){return u.name===user;});
+  if(pos===-1)return null;
+  var pos1=pos+1;
+  var medal=pos1===1?'🥇':pos1===2?'🥈':pos1===3?'🥉':'🏅';
+  return {pos:pos1,total:ranked.length,medal:medal};
+}
+function finishPractice(pid){
+  if(!stats.completed.includes(pid)){
+    stats.completed.push(pid);
+    if(!isFreePlay){pts(50);saveStats();}
+    renderSidebar();
+  }
+  var sc=document.getElementById('stepContent');
+  var next=pid+1<PRACTICES.length?PRACTICES[pid+1].name:'TODAS AS PRÁTICAS CONCLUÍDAS! 🎓';
+  var rankInfo=getRankPosition();
+  var rankHTML='';
+  if(rankInfo){
+    var posClass=rankInfo.pos===1?'gold':rankInfo.pos===2?'silver':rankInfo.pos===3?'bronze':'other';
+    rankHTML='<div class="rank-reveal">'
+      +'<span class="rank-pos-badge">'+rankInfo.medal+'</span>'
+      +'<div class="rank-pos-label">Sua posição no ranking</div>'
+      +'<div class="rank-pos-number '+posClass+'">'+rankInfo.pos+'º lugar</div>'
+      +'<div class="rank-pos-total">entre '+rankInfo.total+' analista'+(rankInfo.total!==1?'s':'')+'</div>'
+      +'<div class="rank-pos-score">⭐ '+stats.score+' pontos no total</div>'
+      +'</div>';
+  } else if(isFreePlay){
+    rankHTML='<div style="text-align:center;padding:1rem;font-size:0.85rem;color:var(--text3)">🎮 Modo Livre — pontos não contam no ranking</div>';
+  }
+  sc.innerHTML='<div class="completion-screen">'
+    +'<span class="comp-badge">🏆</span>'
+    +'<div class="comp-title">Prática '+(pid+1)+' Concluída!</div>'
+    +'<div class="comp-sub">Você demonstrou domínio deste experimento da apostila SQM 7500034</div>'
+    +'<div class="comp-stats" style="margin-top:1.25rem">'
+      +'<div class="comp-stat"><div class="cs-val">'+stats.score+'</div><div class="cs-label">Pontos</div></div>'
+      +'<div class="comp-stat"><div class="cs-val">'+stats.completed.length+'/10</div><div class="cs-label">Práticas</div></div>'
+      +'<div class="comp-stat"><div class="cs-val">'+stats.reagent+'mL</div><div class="cs-label">Reagente</div></div>'
+    +'</div>'
+    +rankHTML
+    +'<div class="unlock-banner" style="margin-top:1rem"><div class="ub-title">🔓 Desbloqueado</div><div class="ub-name">'+next+'</div></div>'
+    +'<button class="btn-primary" style="width:100%;padding:14px;margin-top:1rem" onclick="finishAndReturn()">📋 Voltar ao Painel</button>'
+    +'<div class="rank-countdown" id="returnCountdown">Voltando ao painel em 5s…</div>'
+    +'</div>';
+  var secs=5;
+  var cdEl=document.getElementById('returnCountdown');
+  var cdInt=setInterval(function(){
+    secs--;
+    if(secs<=0){clearInterval(cdInt);finishAndReturn();}
+    else if(cdEl)cdEl.textContent='Voltando ao painel em '+secs+'s…';
+  },1000);
+}
+function finishAndReturn(){session=null;renderSidebar();showWelcome();}
+
+// ═══════════════════════════════════════════════════════
+//  RANKING MODAL
+// ═══════════════════════════════════════════════════════
+document.getElementById('rankBtn').onclick=function(){
+  var ranked=getSavedUsers();
+  var medals=['🥇','🥈','🥉'];
+  var rows=ranked.map(function(r,i){
+    var hl=r.name===user?' style="background:rgba(61,214,140,0.08)"':'';
+    return '<tr'+hl+'><td><span class="rank-medal">'+(medals[i]||i+1)+'</span></td>'
+      +'<td><strong>'+r.name+'</strong>'+(r.name===user?' ◀':'')+'</td>'
+      +'<td>'+r.score+'</td><td>'+r.done+'/10</td></tr>';
+  }).join('');
+  document.getElementById('rankBody').innerHTML=rows||'<tr><td colspan="4" style="text-align:center;color:var(--text3)">Nenhum analista ainda.</td></tr>';
+  document.getElementById('rankModal').classList.add('open');
+};
+document.getElementById('rankClose').onclick=function(){document.getElementById('rankModal').classList.remove('open');};
+document.getElementById('rankModal').onclick=function(e){if(e.target===document.getElementById('rankModal'))document.getElementById('rankModal').classList.remove('open');};
+
+// ═══════════════════════════════════════════════════════
+//  ADMIN SYSTEM
+// ═══════════════════════════════════════════════════════
+function isAdmin(){return user===ADMIN_NAME;}
+function maybeShowAdminBtn(){
+  if(!isAdmin())return;
+  var existing=document.getElementById('adminBtn');if(existing)existing.remove();
+  var tb=document.getElementById('rankBtn').parentElement;
+  var adminBtn=document.createElement('button');
+  adminBtn.id='adminBtn';
+  adminBtn.style.cssText='background:linear-gradient(135deg,var(--amber2),var(--amber3));border:none;border-radius:999px;padding:5px 14px;font-size:0.75rem;cursor:pointer;color:white;font-family:var(--sans);font-weight:700';
+  adminBtn.textContent='🛡️ Admin';
+  adminBtn.onclick=openAdmin;
+  tb.insertBefore(adminBtn,document.getElementById('rankBtn'));
+}
+function openAdmin(){adminTab('manage');renderAdminUserList();document.getElementById('adminModal').classList.add('open');}
+function closeAdmin(){document.getElementById('adminModal').classList.remove('open');}
+function adminTab(tab){
+  document.getElementById('adminManage').style.display=tab==='manage'?'block':'none';
+  document.getElementById('adminPlay').style.display=tab==='play'?'block':'none';
+  document.getElementById('tabManage').className='admin-tab'+(tab==='manage'?' active':'');
+  document.getElementById('tabPlay').className='admin-tab'+(tab==='play'?' active':'');
+}
+function renderAdminUserList(){
+  var db=getDB();
+  var users=Object.keys(db).filter(function(n){return n!==ADMIN_NAME;});
+  var html='';
+  if(users.length===0){
+    html='<div style="text-align:center;color:var(--text3);padding:1rem;font-size:0.85rem">Nenhum aluno cadastrado ainda.</div>';
+  } else {
+    users.sort(function(a,b){return (db[b].score||0)-(db[a].score||0);});
+    html=users.map(function(n){
+      var s=db[n];
+      var esc=n.replace(/'/g,"\\'");
+      return '<div class="admin-user-row" onclick="openAdminDetail(\''+esc+'\')">'
+        +'<div style="font-size:1.4rem">🔬</div>'
+        +'<div style="flex:1;min-width:0">'
+          +'<div class="aur-name">'+n+'</div>'
+          +'<div class="aur-stats">'+((s.completed||[]).length)+'/10 práticas · '+Object.keys(s.answeredQs||{}).length+' questões</div>'
+        +'</div>'
+        +'<div class="aur-pts">⭐ '+(s.score||0)+'</div>'
+        +'</div>';
+    }).join('');
+  }
+  document.getElementById('adminUserList').innerHTML=html;
+  document.getElementById('adminConfirm').style.display='none';
+}
+var adminTarget=null;
+var adminUserCache=[]; // evita problemas de escaping em nomes com aspas/apóstrofos
+function openAdminDetail(idx){
+  var name=adminUserCache[idx];if(!name)return;
+  adminTarget=name;
+  var db=getDB(),s=db[name]||{};
+  document.getElementById('adminDetailName').textContent='🔬 '+name;
+  document.getElementById('adminDetailStats').innerHTML=
+    '<div class="comp-stat"><div class="cs-val">'+(s.score||0)+'</div><div class="cs-label">Pontos</div></div>'
+    +'<div class="comp-stat"><div class="cs-val">'+((s.completed||[]).length)+'/10</div><div class="cs-label">Práticas</div></div>'
+    +'<div class="comp-stat"><div class="cs-val">'+Object.keys(s.answeredQs||{}).length+'</div><div class="cs-label">Questões</div></div>';
+  document.getElementById('adminDeleteBtn').onclick=function(){confirmDeleteUser(name);};
+  document.getElementById('adminDetailModal').classList.add('open');
+}
+function closeAdminDetail(){document.getElementById('adminDetailModal').classList.remove('open');adminTarget=null;}
+function confirmDeleteUser(name){
+  closeAdminDetail();
+  document.getElementById('adminConfirm').style.display='block';
+  document.getElementById('adminConfirmText').textContent='Apagar o analista "'+name+'"? O aluno poderá se cadastrar novamente com a mesma senha.';
+  document.getElementById('adminConfirmYes').onclick=function(){deleteUser(name);};
+}
+function deleteUser(name){
+  var db=getDB();delete db[name];setDB(db);
+  document.getElementById('adminConfirm').style.display='none';
+  renderAdminUserList();
+  toast('"'+name+'" removido. Pode se recadastrar livremente.','error');
+}
+function confirmClearAll(){
+  document.getElementById('adminConfirm').style.display='block';
+  document.getElementById('adminConfirmText').textContent='Apagar TODOS os alunos? Apenas a conta da Rafaela será mantida. Os alunos poderão se recadastrar com as mesmas senhas, começando do zero.';
+  document.getElementById('adminConfirmYes').onclick=clearAllUsers;
+}
+function clearAllUsers(){
+  var db=getDB();
+  Object.keys(db).forEach(function(k){if(k!==ADMIN_NAME)delete db[k];});
+  setDB(db);
+  document.getElementById('adminConfirm').style.display='none';
+  renderAdminUserList();
+  toast('Todos os alunos removidos. Cadastros limpos!','error');
+}
+function enterFreePlay(){
+  isFreePlay=true;stats=newStats();closeAdmin();
+  document.getElementById('freePlayBanner').classList.add('show');
+  updateHUD();renderSidebar();showWelcome();
+  toast('Modo Livre ativado! Nada será salvo.','success');
+}
+document.getElementById('adminDetailModal').onclick=function(e){if(e.target===document.getElementById('adminDetailModal'))closeAdminDetail();};
+document.getElementById('adminModal').onclick=function(e){if(e.target===document.getElementById('adminModal'))closeAdmin();};
+
+// ═══════════════════════════════════════════════════════
+//  LOGIN — name + password, no user list visible
+// ═══════════════════════════════════════════════════════
+function showLoginError(msg){
+  var el=document.getElementById('loginError');
+  el.textContent='⚠️ '+msg;el.style.display='block';
+  setTimeout(function(){el.style.display='none';},3500);
+}
+function enterApp(){
+  isFreePlay=false;
+  document.getElementById('topUser').textContent=user+(isAdmin()?' 🛡️':'');
+  updateHUD();renderSidebar();showWelcome();
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').style.display='flex';
+  document.getElementById('freePlayBanner').classList.remove('show');
+  maybeShowAdminBtn();
+  var isNew=stats.score===0&&stats.completed.length===0;
+  if(isAdmin()){
+    toast('Olá Rafaela! Painel admin disponível.','success');
+  } else {
+    toast(isNew?'Perfil criado! Bem-vindo(a), '+user.split(' ')[0]+'!':'De volta ao lab, '+user.split(' ')[0]+'! Pontos: '+stats.score);
+  }
+}
+document.getElementById('loginBtn').onclick=function(){
+  var n=document.getElementById('analystName').value.trim();
+  var p=document.getElementById('analystPass').value.trim();
+  if(!n){showLoginError('Digite seu nome.');return;}
+  if(p.length<4){showLoginError('A senha deve ter pelo menos 4 caracteres.');return;}
+
+  // Admin
+  if(n===ADMIN_NAME||n.toLowerCase()===ADMIN_NAME.toLowerCase()){
+    if(btoa(p)!==ADMIN_HASH){showLoginError('Senha incorreta.');return;}
+    var db=getDB();
+    if(!db[ADMIN_NAME]){db[ADMIN_NAME]={password:ADMIN_HASH,score:0,completed:[],reagent:100,qCorrect:new Array(10).fill(0),miniDone:new Array(10).fill(false),answeredQs:{}};setDB(db);}
+    user=ADMIN_NAME;stats=loadStats(ADMIN_NAME);enterApp();return;
+  }
+
+  // Regular user
+  var db2=getDB();
+  var key=Object.keys(db2).find(function(k){return k.toLowerCase()===n.toLowerCase()&&k!==ADMIN_NAME;});
+  if(key){
+    var storedPw=db2[key].password||'';
+    // Aceita hash btoa OU senha legada em texto puro (migração automática)
+    var hashMatch=(storedPw===btoa(p));
+    var legacyMatch=(!hashMatch&&storedPw===p);
+    if(!hashMatch&&!legacyMatch){showLoginError('Senha incorreta. Peça à monitora Rafaela para resetar.');return;}
+    if(legacyMatch){db2[key].password=btoa(p);setDB(db2);} // migra para hash
+    user=key;stats=loadStats(user);enterApp();
+  } else {
+    user=n;stats=newStats();stats.password=btoa(p);
+    var db3=getDB();db3[user]=stats;setDB(db3);
+    enterApp();
+  }
+};
+document.getElementById('analystName').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('analystPass').focus();});
+document.getElementById('analystPass').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('loginBtn').click();});
+
+</script>
+</body>
+</html>
